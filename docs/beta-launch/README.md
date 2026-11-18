@@ -1,6 +1,38 @@
-# Hoyst public iPhone beta
+# Hoyst public beta: iPhone and Android
 
-Free and ongoing. US adults 18+. Recruit broadly through KG.codes and Wave Link. The original November 1 promotion schedule slipped. Use the readiness-based sequence below, with planning goals of 25 onboarded accounts within seven days of the public promotion push and at least 50 within fourteen days. These goals are not forecasts.
+Free and ongoing. English-language beta for adults 18+ in countries supported by the respective distribution platforms. Recruit broadly through KG.codes and Wave Link. The original November 1 promotion schedule slipped. Begin sharing the current beta now, with planning goals of 25 onboarded accounts within seven days of the public promotion push and at least 50 within fourteen days. These goals are not forecasts.
+
+## November 18 Android and global rollout
+
+The accepted rollout adds public, self-serve Android enrollment through Google Play open testing, all supported countries, English-language support and the existing 18+ eligibility. Website options lead with the visitor’s platform while keeping both choices visible and avoiding automatic redirects. The current internal link is not a public Android enrollment link. Broader Android promotion remains pending the native release, open-test availability and outside-list enrollment verification. iPhone recruitment continues; there is no replacement launch deadline.
+
+Android version 1.0 (3) is installed through Play internal testing on the API 36 emulator. Canonical HTTPS links, returning email authentication, retained membership and a saved Tap In passed. Controlled native Sentry payloads and the actual version 2 crash verified privacy filtering; version 3 includes the Firestore executor fix. Global policies, including the approved safety supplement and deletion instructions, were published on November 18. Open testing is in Google review; outside-list public enrollment still requires verification. See [verification.md](verification.md) for the scoped evidence. Native/provider credentials remain private. Physical Android checks and spoken VoiceOver remain deferred as agreed.
+
+The first five real first saves remain a learning milestone, including Android, iPhone and mixed-platform Circles. The combined goals remain 25 onboarded testers within seven days and 50 within fourteen days of the actual promotion push. Review mature cohorts and platform breakdowns, deduplicating the same account across devices. New campaign URLs use `hoyst_beta`; earlier `ios_beta_20261101` URLs stay supported and are retained in the catalog.
+
+## November 13: begin sharing
+
+Kelvin chose to start recruiting on the current public beta without freezing or rebuilding it. Share through KG.codes and Wave Link, manual invitations, and explicit Hoyst email opt-ins. Five outside-QA first saves are the first learning milestone, not a prerequisite for sharing. The demo and spoken VoiceOver check can follow. Record the actual first promotion date when sharing begins; this decision alone does not mean a post or email was sent.
+
+## November 9 implementation
+
+Kelvin confirms build 56 is installed and tested on a physical iPhone. The November 4 invitation pass covered public TestFlight installation/launch, installation followed by returning to a Circle invitation, guest signup/join, signed-in nonmember joining, existing-member access, cold opening and a single-URL native share payload. Physical steps were reported by Kelvin and checked against backend membership records; native screenshots are in the private local walkthrough. Owner approval of a pending request passed on physical build 56 in the November 10 follow-up.
+
+The first recruitment milestone is five non-QA testers with a saved non-skip Tap In. Welcome additional testers. The 35–45 second demo is optional for beginning recruitment. No outside pilot first saves have been confirmed. A local 42-second captioned simulator demo draft was recorded November 10 and awaits review; it has no voiceover and has not been published. The private launch desk tracks eligibility, invitations, installation, onboarding, first saved activity, blockers, release-check evidence and the actual public promotion date. It stays outside Git and does not send messages or publish content.
+
+The pending same-account setup-resume change passed review and focused regression checks on November 9. It remains local and is not included in build 56. Keep unrelated story-share visual work separate from launch reliability decisions. Keep the local change available for a later release; Kelvin removed the build freeze as a prerequisite for recruitment on November 13.
+
+The Firebase reconciliation query required a missing collection-group ascending index on `checkIns.createdAt`. That index was added on November 9 while preserving its existing collection indexes, verified READY, and recorded in `firestore.indexes.json`. The read-only aggregate script now runs successfully. Its totals include surviving records and are not a count of eligible outside pilot testers.
+
+Physical owner approval, immediate reminder permission/delivery/opening, saved-Tap-In analytics and maximum-text software-keyboard checks now have evidence. Earlier actual onboarding analytics is verified. The controlled native Release simulator error/privacy/symbolication check also passed. The spoken-feedback portion of VoiceOver remains deferred. No build freeze or new release is required to begin sharing, per Kelvin’s November 13 direction. The scoped VoiceOver navigation check passed. PostHog and Sentry are signed in again. Kelvin chose Hoyst Resend email, social accounts and manual sharing for pilot recruitment, so five named personal recipients are not a prerequisite. Start sharing through those channels now and track the first five real first saves as a learning milestone. The demo can be shared later. Confirm testers are adults 18+ in countries supported by the respective beta platforms; historical email audiences still need matching permission evidence.
+
+## November 10 live follow-up
+
+- Resend read-only check: two Hoyst segment contacts, one Hoyst-topic opt-in and one opt-out, neither globally unsubscribed. The known controlled test address is present and stays excluded. No preference changes or sends occurred. Refresh suppressions before sending.
+- PostHog received a saved daily/group/done Tap In from build 56, environment beta, platform iOS, with GeoIP disabled and only approved properties. One onboarding completion from the deleted build 55 QA account is also present. Onboarding receipt is from build 55. The physical QA daily/personal/done save also matched Firebase within one second. Founder/QA profiles are marked `hoyst_internal: true`, and all six saved app queries now use current `pdi.person.properties` so historical QA is excluded. A fresh dashboard reports zero observed outside-QA onboarding completions; Stage reach is guest-inclusive identities.
+- Sentry HOYST-4 contains build 55 native-v1 filtered crashes but reports missing app/Hermes symbols. The project was retaining IP addresses. Enabled and verified Prevent Storing of IP Addresses for new events. This does not remove historical event data. An isolated signed Release simulator candidate subsequently delivered HOYST-5 with version/build 1.0 (56), native-v1 filtering and symbolicated AppDelegate.swift frames. Raw JSON has no request, breadcrumbs, extra, user identity or IP; country-only enrichment remains. This is scoped simulator proof, not distributed TestFlight device or Hermes/JavaScript symbolication. The release chat owns the distributed-build check.
+- Physical build 56 owner approval passed using a synthetic pending requester in a private QA Circle. Membership became active, count changed 1 to 2 and first eligibility remained next opening. Actual notification permission, one targeted QA reminder delivery/opening and the resulting save also passed. The controlled immediate push does not establish scheduled-job timing or terminated-app routing.
+- Maximum-text software-keyboard checks passed on the current-source Debug simulator for custom commitment, multiline commitment and blank email password fields. Keyboard dismissal restores the primary action. This is scoped simulator evidence, not a new TestFlight release or a completed VoiceOver check.
 
 ## November 3 restart
 
@@ -8,14 +40,15 @@ Kelvin confirms he installed and used build 55 on his physical iPhone. The relea
 
 Historical brand/new-app email permission wording or source cannot currently be identified. Keep the existing Snippeta/Resend and KG.codes/Mailchimp lists out of this rollout's email audience unless matching permission evidence becomes available. Start with KG.codes/Wave Link organic promotion and individually selected personal pilot invitations. Email only explicit Hoyst updates subscribers who remain opted in; refresh preferences before any send. Do not send a permission-request campaign to the uncertain legacy lists.
 
-Next milestone: five pilot testers reach a saved Tap In, followed by a 35–45 second demo and the public promotion push. Installation/signup/save blockers take priority. The pilot should include a fresh install and one friend invitation. Use `launch-copy.md` for the pilot invitation, Story and recording script. The existing campaign identifiers and November 1 analytics cutoff remain unchanged; use actual onboarding timestamps and completed observation windows for cohort rates.
+Current direction, updated November 13: start sharing now and aim for five testers with a saved Tap In. The demo can follow. Installation/signup/save blockers take priority. The pilot should include a fresh install and one friend invitation. Use `launch-copy.md` for the pilot invitation, Story and recording script. The existing campaign identifiers and November 1 analytics cutoff remain unchanged; use actual onboarding timestamps and completed observation windows for cohort rates.
 
 ## Prepared assets
 
+- Pilot campaign links cover KG.codes and Wave Link social accounts (`kgcodes_pilot` / `wavelink_pilot`), Hoyst Resend email (`hoyst_pilot`) and personal sharing (`utm_source=personal`, `utm_medium=direct`, `utm_content=pilot_invite`). These approved values are included in the website analytics allowlist and `campaign-links.csv`. The existing website campaign card groups them automatically. Keep tags generic; do not add recipient names, emails or Circle codes. Attribution stays with the first landing in the current anonymous browser session, which expires after 30 minutes of inactivity. Previously dropped labels cannot be reconstructed from PostHog.
 - `launch-copy.md`: teaser, launch captions, email copy, Stories, Circle walkthrough, demo recording script and November 15 update template.
 - `campaign-links.csv`: tagged links for each account, channel and asset. Use the matching link; avoid adding personal data to tags.
 - `audience-template.csv`: normalized input headers for the local permission/deduplication review.
-- `../../outputs/beta-launch-20261101/feedback-tracker.xlsx`: empty feedback tracker. Keep the working copy private and record concise summaries, not message transcripts or attachments.
+- `../../outputs/beta-launch-20261101/feedback-tracker.xlsx`: local, Git-ignored empty feedback tracker. Keep the working copy private and record concise summaries, not message transcripts or attachments.
 
 ## Service setup
 
@@ -79,7 +112,7 @@ The script writes private per-provider eligible lists, a review file, and aggreg
 
 ## Operating calendar
 
-- Next 2–3 days: personally invite five pilot testers, expanding to ten if useful. Check fresh install, signup, first Commitment, first Tap In and a Circle invitation. Record the demo while testers start.
+- After technical checks: recruit the first five pilot testers through explicit Hoyst Resend opt-ins, KG.codes/Wave Link social accounts and manual sharing, expanding beyond five if useful. Check fresh install, signup, first Commitment, first Tap In and a Circle invitation. Record the demo while testers start.
 - Public promotion day, after pilot blockers are resolved: publish the founder/demo post and Stories, update bio links, pin the announcement and save a Hoyst Beta Highlight. Adapt the same content across accounts and channels. Email only explicit Hoyst updates subscribers still opted in, if there are eligible recipients.
 - Days 1–6 after the push: answer installation questions and share a concrete use case and Circle walkthrough. Send at most one relevant reminder to eligible Hoyst subscribers, around day 4. Community updates start on Instagram.
 - Day 7: review onboarding counts and mature activation cohorts; planning goal 25 onboarded. Share an improvement and ask one focused question. Mark repeat-use cohorts pending until their full window completes.
@@ -90,7 +123,7 @@ Weekly budget: 90 minutes content, 60 minutes replies/triage, 30 minutes metrics
 ## Release gates
 
 - External TestFlight link accepts a new tester, has room and an unexpired public build. App Store Connect redirected to login during the October 21 check; capacity remains unverified.
-- Kelvin confirms physical installation and use of build 55. Complete the pilot checks for fresh/returning authentication, first setup, accepted Tap In and reminders.
+- Physical build 56 returning QA login, notification permission, one immediate targeted reminder/opening, saved Tap In and controlled owner approval passed November 10. Five outside-QA first saves remain a learning milestone, rather than a prerequisite for sharing. Scheduled reminder timing and terminated-app notification opening are outside that controlled reminder check.
 - Invitation works with Hoyst installed and uninstalled. New users install, return to the invitation page, then tap Open Hoyst. Pending membership is distinct from approval.
 - Support and feature choices open Instagram/email; failed mail launch offers Copy email. Clicking a contact route is not a sent ticket.
 - Source question appears after new onboarding, can be skipped and does not repeat after answering. Existing completed accounts are not prompted.
