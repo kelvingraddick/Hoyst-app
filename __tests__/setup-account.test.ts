@@ -75,3 +75,25 @@ it('retains the exact submitted draft and request ID for an interrupted save', (
     submittedDraft: saving.submittedDraft,
   });
 });
+
+it('restores the saved account draft after signing out and back into the same account', () => {
+  const alice = {
+    ...createSetupJourney('profile'),
+    ownerUid: 'alice',
+    profileDraft: {name: 'Alice', handle: 'alice'},
+  };
+  const signedOut = claimSetupJourney(
+    {onboarding: alice},
+    'onboarding',
+    undefined,
+    createSetupJourney(),
+  );
+  const signedBackIn = claimSetupJourney(
+    signedOut,
+    'onboarding',
+    'alice',
+    createSetupJourney(),
+  );
+  expect(signedBackIn.onboarding.requestId).toBe(alice.requestId);
+  expect(signedBackIn.onboarding.profileDraft).toEqual(alice.profileDraft);
+});

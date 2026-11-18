@@ -22,7 +22,16 @@ export function claimSetupJourney(
   const archivedKey = uid ? `account:${uid}:${key}` : undefined;
   const archived = archivedKey ? next[archivedKey] : undefined;
   const resumable =
-    previous && !previous.completed && !differentOwner
+    previous &&
+    !previous.completed &&
+    !differentOwner &&
+    !(
+      !previous.ownerUid &&
+      previous.step === 'welcome' &&
+      archived &&
+      !archived.completed &&
+      archived.ownerUid === uid
+    )
       ? previous
       : archived && !archived.completed && archived.ownerUid === uid
       ? archived
