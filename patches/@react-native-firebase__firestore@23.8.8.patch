@@ -1,0 +1,156 @@
+diff --git a/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java b/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java
+index ecf8e21e42fa2f2b4781bb3745b8a506046cdeec..38eb99d048014cde0a0ca556db42a306e31bc2b6 100644
+--- a/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java
++++ b/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreCollectionModule.java
+@@ -43,14 +43,13 @@ public class ReactNativeFirebaseFirestoreCollectionModule extends ReactNativeFir
+ 
+   @Override
+   public void invalidate() {
+-    super.invalidate();
+-
+     for (int i = 0, size = collectionSnapshotListeners.size(); i < size; i++) {
+       int key = collectionSnapshotListeners.keyAt(i);
+       ListenerRegistration listenerRegistration = collectionSnapshotListeners.get(key);
+       listenerRegistration.remove();
+     }
+     collectionSnapshotListeners.clear();
++    super.invalidate();
+   }
+ 
+   @ReactMethod
+@@ -383,31 +382,36 @@ public class ReactNativeFirebaseFirestoreCollectionModule extends ReactNativeFir
+       int listenerId,
+       QuerySnapshot querySnapshot,
+       MetadataChanges metadataChanges) {
+-    Tasks.call(
+-            getTransactionalExecutor(Integer.toString(listenerId)),
+-            () ->
+-                snapshotToWritableMap(
+-                    appName, databaseId, "onSnapshot", querySnapshot, metadataChanges))
+-        .addOnCompleteListener(
+-            task -> {
+-              if (task.isSuccessful()) {
+-                WritableMap body = Arguments.createMap();
+-                body.putMap("snapshot", task.getResult());
+-
+-                ReactNativeFirebaseEventEmitter emitter =
+-                    ReactNativeFirebaseEventEmitter.getSharedInstance();
+-
+-                emitter.sendEvent(
+-                    new ReactNativeFirebaseFirestoreEvent(
+-                        ReactNativeFirebaseFirestoreEvent.COLLECTION_EVENT_SYNC,
+-                        body,
+-                        appName,
+-                        databaseId,
+-                        listenerId));
+-              } else {
+-                sendOnSnapshotError(appName, databaseId, listenerId, task.getException());
+-              }
+-            });
++    try {
++      Tasks.call(
++              getTransactionalExecutor(Integer.toString(listenerId)),
++              () ->
++                  snapshotToWritableMap(
++                      appName, databaseId, "onSnapshot", querySnapshot, metadataChanges))
++          .addOnCompleteListener(
++              task -> {
++                if (task.isSuccessful()) {
++                  WritableMap body = Arguments.createMap();
++                  body.putMap("snapshot", task.getResult());
++
++                  ReactNativeFirebaseEventEmitter emitter =
++                      ReactNativeFirebaseEventEmitter.getSharedInstance();
++
++                  emitter.sendEvent(
++                      new ReactNativeFirebaseFirestoreEvent(
++                          ReactNativeFirebaseFirestoreEvent.COLLECTION_EVENT_SYNC,
++                          body,
++                          appName,
++                          databaseId,
++                          listenerId));
++                } else {
++                  sendOnSnapshotError(appName, databaseId, listenerId, task.getException());
++                }
++              });
++    } catch (java.util.concurrent.RejectedExecutionException e) {
++      // A queued snapshot can outlive executor shutdown during listener teardown.
++      // Drop this stale event, matching upstream react-native-firebase 602d7ad.
++    }
+   }
+ 
+   private void sendOnSnapshotError(
+diff --git a/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreDocumentModule.java b/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreDocumentModule.java
+index 43c956cd9a9933cc51aaa657442584ec9c9086d7..f5e23c4516350e819ee921457cae88acd5211ddb 100644
+--- a/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreDocumentModule.java
++++ b/android/src/reactnative/java/io/invertase/firebase/firestore/ReactNativeFirebaseFirestoreDocumentModule.java
+@@ -44,14 +44,13 @@ public class ReactNativeFirebaseFirestoreDocumentModule extends ReactNativeFireb
+ 
+   @Override
+   public void invalidate() {
+-    super.invalidate();
+-
+     for (int i = 0, size = documentSnapshotListeners.size(); i < size; i++) {
+       int key = documentSnapshotListeners.keyAt(i);
+       ListenerRegistration listenerRegistration = documentSnapshotListeners.get(key);
+       listenerRegistration.remove();
+     }
+     documentSnapshotListeners.clear();
++    super.invalidate();
+   }
+ 
+   @ReactMethod
+@@ -291,27 +290,32 @@ public class ReactNativeFirebaseFirestoreDocumentModule extends ReactNativeFireb
+ 
+   private void sendOnSnapshotEvent(
+       String appName, String databaseId, int listenerId, DocumentSnapshot documentSnapshot) {
+-    Tasks.call(getExecutor(), () -> snapshotToWritableMap(appName, databaseId, documentSnapshot))
+-        .addOnCompleteListener(
+-            task -> {
+-              if (task.isSuccessful()) {
+-                WritableMap body = Arguments.createMap();
+-                body.putMap("snapshot", task.getResult());
+-
+-                ReactNativeFirebaseEventEmitter emitter =
+-                    ReactNativeFirebaseEventEmitter.getSharedInstance();
+-
+-                emitter.sendEvent(
+-                    new ReactNativeFirebaseFirestoreEvent(
+-                        ReactNativeFirebaseFirestoreEvent.DOCUMENT_EVENT_SYNC,
+-                        body,
+-                        appName,
+-                        databaseId,
+-                        listenerId));
+-              } else {
+-                sendOnSnapshotError(appName, databaseId, listenerId, task.getException());
+-              }
+-            });
++    try {
++      Tasks.call(getExecutor(), () -> snapshotToWritableMap(appName, databaseId, documentSnapshot))
++          .addOnCompleteListener(
++              task -> {
++                if (task.isSuccessful()) {
++                  WritableMap body = Arguments.createMap();
++                  body.putMap("snapshot", task.getResult());
++
++                  ReactNativeFirebaseEventEmitter emitter =
++                      ReactNativeFirebaseEventEmitter.getSharedInstance();
++
++                  emitter.sendEvent(
++                      new ReactNativeFirebaseFirestoreEvent(
++                          ReactNativeFirebaseFirestoreEvent.DOCUMENT_EVENT_SYNC,
++                          body,
++                          appName,
++                          databaseId,
++                          listenerId));
++                } else {
++                  sendOnSnapshotError(appName, databaseId, listenerId, task.getException());
++                }
++              });
++    } catch (java.util.concurrent.RejectedExecutionException e) {
++      // A queued snapshot can outlive executor shutdown during listener teardown.
++      // Drop this stale event, matching upstream react-native-firebase 602d7ad.
++    }
+   }
+ 
+   private void sendOnSnapshotError(

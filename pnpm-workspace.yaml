@@ -3,3 +3,5 @@ allowBuilds:
   '@sentry/cli': set this to true or false
   protobufjs: set this to true or false
   re2: set this to true or false
+patchedDependencies:
+  '@react-native-firebase/firestore@23.8.8': patches/@react-native-firebase__firestore@23.8.8.patch

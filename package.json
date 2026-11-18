@@ -14,7 +14,8 @@
     "start": "react-native start",
     "test": "jest --watchman=false",
     "test:rules": "firebase emulators:exec --only firestore,storage \"node --test --test-concurrency=1 tests/circle-mode-firestore-rules.test.mjs tests/logging-metric-migration-emulator.test.mjs tests/momentum-integrity-migration-emulator.test.mjs\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "node scripts/apply-firebase-android-patch.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

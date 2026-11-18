@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Unified diffs use whitespace-only context lines as part of their syntax.
+*.patch -whitespace
+*.diff -whitespace
