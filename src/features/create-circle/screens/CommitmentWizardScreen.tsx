@@ -49,6 +49,7 @@ import {
   completeProfile,
   uploadProfileAvatar,
 } from '../../auth/services/account-service';
+import {getProfilePhotoSizeError} from '../../auth/services/profile-validation';
 import {
   SetupAuthForm,
   type AuthFormState,
@@ -1518,12 +1519,18 @@ export function CommitmentWizardScreen({
         });
         if (picked.errorCode)
           throw new Error(picked.errorMessage ?? 'Could not open photos.');
-        if (picked.assets?.[0]?.uri)
+        if (picked.assets?.[0]?.uri) {
+          const sizeError = getProfilePhotoSizeError(picked.assets[0].fileSize);
+          if (sizeError) {
+            throw new Error(sizeError);
+          }
           profilePatch({
             avatarUri: picked.assets[0].uri,
             avatarUrl: undefined,
             avatarRemoved: false,
           });
+          setError(undefined);
+        }
       } catch (failure) {
         setError((failure as Error).message);
       }

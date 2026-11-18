@@ -438,6 +438,50 @@ it('ignores an older availability response and confirms before discarding edits'
   );
   expect(navigation.dispatch).not.toHaveBeenCalled();
 });
+it.each([8, 15])('accepts a %i MB profile photo', async sizeMb => {
+  const {launchImageLibrary} = require('react-native-image-picker');
+  launchImageLibrary.mockResolvedValue({
+    assets: [{uri: 'file:///photo.jpg', fileSize: sizeMb * 1024 * 1024}],
+  });
+  mount(EditProfileScreen);
+  await act(async () => {
+    button('edit-profile-photo').props.onPress();
+  });
+  await act(async () => {
+    button('edit-profile-save').props.onPress();
+  });
+  expect(mockUpload).toHaveBeenCalledWith({
+    uid: 'user-1',
+    uri: 'file:///photo.jpg',
+    versioned: true,
+  });
+});
+it('keeps the selected photo when a replacement exceeds 15 MB', async () => {
+  const {launchImageLibrary} = require('react-native-image-picker');
+  launchImageLibrary
+    .mockResolvedValueOnce({
+      assets: [{uri: 'file:///photo.jpg', fileSize: 8 * 1024 * 1024}],
+    })
+    .mockResolvedValueOnce({
+      assets: [{uri: 'file:///too-large.jpg', fileSize: 15 * 1024 * 1024 + 1}],
+    });
+  mount(EditProfileScreen);
+  await act(async () => {
+    button('edit-profile-photo').props.onPress();
+  });
+  await act(async () => {
+    button('edit-profile-photo').props.onPress();
+  });
+  expect(text()).toContain('Choose a profile photo that is 15 MB or smaller.');
+  await act(async () => {
+    button('edit-profile-save').props.onPress();
+  });
+  expect(mockUpload).toHaveBeenCalledWith({
+    uid: 'user-1',
+    uri: 'file:///photo.jpg',
+    versioned: true,
+  });
+});
 it('retains a selected photo on save failure and uses a versioned upload', async () => {
   const {launchImageLibrary} = require('react-native-image-picker');
   launchImageLibrary.mockResolvedValue({assets: [{uri: 'file:///photo.jpg'}]});

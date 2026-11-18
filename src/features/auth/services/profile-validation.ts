@@ -2,6 +2,14 @@ export type HandleValidationResult =
   | {isValid: true; normalizedHandle: string}
   | {isValid: false; message: string; normalizedHandle: string};
 
+export const PROFILE_PHOTO_MAX_BYTES = 15 * 1024 * 1024;
+
+export function getProfilePhotoSizeError(fileSize?: number) {
+  return fileSize !== undefined && fileSize > PROFILE_PHOTO_MAX_BYTES
+    ? 'Choose a profile photo that is 15 MB or smaller.'
+    : undefined;
+}
+
 export function normalizeHandle(handle: string): string {
   return handle.trim().replace(/^@+/, '').toLowerCase();
 }
@@ -27,4 +35,3 @@ export function validateHandle(handle: string): HandleValidationResult {
 
   return {isValid: true, normalizedHandle};
 }
-

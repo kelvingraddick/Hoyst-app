@@ -26,7 +26,7 @@ service firebase.storage {
 
     match /users/{uid}/avatar/{fileName} {
       allow read: if true;
-      allow write: if isSelf(uid) && request.resource.size < 5 * 1024 * 1024;
+      allow write: if isSelf(uid) && request.resource.size <= 15 * 1024 * 1024;
     }
 
     match /circles/{circleId}/check-ins/{dateKey}/{uid}/{fileName} {

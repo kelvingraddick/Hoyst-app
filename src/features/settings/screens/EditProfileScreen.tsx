@@ -20,6 +20,7 @@ import {
   uploadProfileAvatar,
 } from '../../auth/services/account-service';
 import {
+  getProfilePhotoSizeError,
   normalizeHandle,
   validateHandle,
 } from '../../auth/services/profile-validation';
@@ -169,6 +170,11 @@ function Editor({navigation, route}: Props) {
       return;
     }
     if (result.assets?.[0]?.uri) {
+      const sizeError = getProfilePhotoSizeError(result.assets[0].fileSize);
+      if (sizeError) {
+        setError(sizeError);
+        return;
+      }
       setPhotoUri(result.assets[0].uri);
       setError(undefined);
     }
