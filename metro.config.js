@@ -1,4 +1,5 @@
 const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+const {withSentryConfig} = require('@sentry/react-native/metro');
 const {withNativeWind} = require('nativewind/metro');
 
 /**
@@ -9,6 +10,9 @@ const {withNativeWind} = require('nativewind/metro');
  */
 const config = {};
 
-module.exports = withNativeWind(mergeConfig(getDefaultConfig(__dirname), config), {
-  input: './src/design/styles/global.css',
-});
+module.exports = withSentryConfig(
+  withNativeWind(mergeConfig(getDefaultConfig(__dirname), config), {
+    input: './src/design/styles/global.css',
+  }),
+  {enableSourceContextInDevelopment: false},
+);
