@@ -246,7 +246,9 @@ function SettingsContent({navigation}: Props<'Settings'>) {
         />
         <DSListRow
           title="Get help / Report a problem"
-          subtitle="Instagram, email or TestFlight feedback"
+          subtitle={`Instagram, email or ${
+            Platform.OS === 'ios' ? 'TestFlight' : 'Google Play beta'
+          } feedback`}
           leading={<ProfileIcon icon={LifeBuoy} />}
           onPress={() => chooseFeedbackContact('support')}
           testID="settings-support"

@@ -1,3 +1,4 @@
+import {Platform} from 'react-native';
 import {
   getTapInComposerScreenOptions,
   getTapInPickerScreenOptions,
@@ -19,6 +20,20 @@ describe('Tap In composer sheet options', () => {
       sheetLargestUndimmedDetentIndex: 'none',
     });
   });
+});
+
+it('keeps Android controls visible without waiting for a measured detent update', () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  try {
+    for (const measuredDetents of [[0.3, 0.92], [0.65, 0.92], [0.92]]) {
+      expect(
+        getTapInComposerScreenOptions('#F4F3FB', measuredDetents)
+          .sheetAllowedDetents,
+      ).toEqual([0.92]);
+    }
+  } finally {
+    platform.restore();
+  }
 });
 
 it('opens the selector as the same native form sheet at a list-friendly stop', () => {

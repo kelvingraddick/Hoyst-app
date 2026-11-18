@@ -1,15 +1,20 @@
-import {Alert, Linking} from 'react-native';
+import {Alert, Linking, Platform} from 'react-native';
 import {getInstalledAppInfo} from '../../settings/services/app-info';
 import {trackEvent} from '../../../lib/analytics';
 
 export type FeedbackIntent = 'support' | 'feature';
 export const supportEmail = 'development@wavelinkllc.com';
 export const instagramUrl = 'https://www.instagram.com/kg.codes/';
+export function feedbackDistributionLabel() {
+  return Platform.OS === 'ios' ? 'TestFlight' : 'Google Play beta';
+}
 export function feedbackEmailUrl(intent: FeedbackIntent) {
   const {version, build} = getInstalledAppInfo();
   const subject = `Hoyst ${
     intent === 'support' ? 'support' : 'feature request'
-  } | ${version ?? 'unknown'} (${build ?? 'unknown'})`;
+  } | ${Platform.OS === 'ios' ? 'iOS' : 'Android'} ${version ?? 'unknown'} (${
+    build ?? 'unknown'
+  })`;
   const body =
     intent === 'support'
       ? 'What happened?\n\nWhat did you expect?\n\nSteps to reproduce:\n\nPlease attach a screenshot if it helps. Avoid sharing passwords or private information.'
@@ -52,7 +57,7 @@ export async function openFeedbackContact(
 export function chooseFeedbackContact(intent: FeedbackIntent) {
   Alert.alert(
     intent === 'support' ? 'Get help / Report a problem' : 'Request a feature',
-    'Choose how to contact Kelvin. For Instagram, open @kg.codes and send a DM. You can also send screenshots and feedback through TestFlight.',
+    `Choose how to contact Kelvin. For Instagram, open @kg.codes and send a DM. You can also send feedback through ${feedbackDistributionLabel()}.`,
     [
       {
         text: 'Message @kg.codes on Instagram',

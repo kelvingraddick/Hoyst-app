@@ -2,6 +2,8 @@
 
 iOS, Android, and macOS app for the Hoyst accountability platform
 
+Android beta build, signing, Play Console, and validation notes: [Android beta](docs/android-beta.md).
+
 ## Firebase backend
 
 This repo uses the Firebase CLI from the root `node_modules`, pinned through `firebase-tools`.

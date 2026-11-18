@@ -1,4 +1,5 @@
 import type {NativeStackNavigationOptions} from '@react-navigation/native-stack';
+import {Platform} from 'react-native';
 
 export const TAP_IN_EXPANDED_DETENT = 0.92;
 
@@ -28,7 +29,9 @@ export function getTapInComposerScreenOptions(
     gestureEnabled: true,
     headerShown: false,
     presentation: 'formSheet',
-    sheetAllowedDetents: detents,
+    // Screens 4.10 does not reliably update Android's initial peek height.
+    sheetAllowedDetents:
+      Platform.OS === 'android' ? [TAP_IN_EXPANDED_DETENT] : detents,
     sheetCornerRadius: 32,
     sheetExpandsWhenScrolledToEdge: true,
     sheetGrabberVisible: true,

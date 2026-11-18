@@ -1,7 +1,8 @@
-import {Alert, Linking} from 'react-native';
+import {Alert, Linking, Platform} from 'react-native';
 import {
   chooseFeedbackContact,
   feedbackEmailUrl,
+  feedbackDistributionLabel,
   openFeedbackContact,
 } from '../src/features/beta/services/feedback-contact';
 const mockCopy = jest.fn();
@@ -52,3 +53,33 @@ it('counts opened routes, never counts a failed launch as sent feedback, and off
     .onPress?.();
   expect(mockCopy).toHaveBeenCalledWith('development@wavelinkllc.com');
 });
+it.each(['android', 'ios'] as const)(
+  'uses the %s distribution channel and identifies the platform in email drafts',
+  platform => {
+    const original = Platform.OS;
+    Object.defineProperty(Platform, 'OS', {
+      value: platform,
+      configurable: true,
+    });
+    try {
+      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      chooseFeedbackContact('support');
+      expect(feedbackDistributionLabel()).toBe(
+        platform === 'ios' ? 'TestFlight' : 'Google Play beta',
+      );
+      expect(alert.mock.calls.at(-1)?.[1]).toContain(
+        feedbackDistributionLabel(),
+      );
+      expect(decodeURIComponent(feedbackEmailUrl('support'))).toContain(
+        platform === 'ios' ? 'iOS 1.0 (51)' : 'Android 1.0 (51)',
+      );
+      if (platform === 'android')
+        expect(alert.mock.calls.at(-1)?.[1]).not.toContain('TestFlight');
+    } finally {
+      Object.defineProperty(Platform, 'OS', {
+        value: original,
+        configurable: true,
+      });
+    }
+  },
+);

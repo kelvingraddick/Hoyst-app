@@ -2,6 +2,22 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 apply plugin: "com.google.gms.google-services"
+project.ext.envConfigFiles = [qa: ".env.android-qa", release: ".env.android-beta"]
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+
+def uploadProperties = new Properties()
+def uploadPropertiesFile = rootProject.file("keystore.properties")
+if (uploadPropertiesFile.exists()) {
+    uploadPropertiesFile.withInputStream { uploadProperties.load(it) }
+}
+def uploadSetting = { name ->
+    System.getenv("HOYST_UPLOAD_${name}") ?: uploadProperties.getProperty(name)
+}
+def hasUploadSigning = ["STORE_FILE", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD"].every {
+    uploadSetting(it)
+}
+def hoystVersionCode = (project.findProperty("HOYST_VERSION_CODE") ?: "3").toInteger()
+def hoystVersionName = project.findProperty("HOYST_VERSION_NAME") ?: "1.0"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -83,8 +99,8 @@ android {
         applicationId "com.wavelinkllc.hoyst"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode hoystVersionCode
+        versionName hoystVersionName
     }
     signingConfigs {
         debug {
@@ -93,22 +109,49 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (hasUploadSigning) {
+                storeFile rootProject.file(uploadSetting("STORE_FILE"))
+                storePassword uploadSetting("STORE_PASSWORD")
+                keyAlias uploadSetting("KEY_ALIAS")
+                keyPassword uploadSetting("KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+        // Standalone internal testing, with bundled JS and the registered debug certificate.
+        qa {
+            initWith release
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ["release"]
+            versionNameSuffix "-qa"
+        }
+    }
+}
+
+tasks.matching { it.name in ["validateSigningRelease", "validateSigningQa"] }.configureEach {
+    doFirst {
+        def internalQa = name == "validateSigningQa"
+        if (!internalQa && !hasUploadSigning) {
+            throw new GradleException("Release signing is missing. Configure android/keystore.properties using the example file, or HOYST_UPLOAD_* environment variables. Use assembleQa for local testing.")
+        }
+        if (!(project.env.APP_ENV in ["beta", "production"]) ||
+            project.env.ANALYTICS_INTERNAL != internalQa.toString()) {
+            throw new GradleException("Use APP_ENV=beta and ANALYTICS_INTERNAL=${internalQa} in the selected Android environment file.")
         }
     }
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
@@ -118,3 +161,26 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+// The deliberate native crash and its symbols exist only in the arm64 local QA variant.
+def qaProbeDirectory = layout.buildDirectory.dir("generated/qaCrashProbe/jniLibs")
+android.sourceSets.qa.jniLibs.srcDir(qaProbeDirectory)
+def compileQaCrashProbe = tasks.register("compileQaCrashProbe") {
+    inputs.file("src/qa/cpp/HoystNativeQaProbe.cpp")
+    outputs.dir(qaProbeDirectory)
+    doLast {
+        def ndkRoot = new File(android.sdkDirectory, "ndk/${android.ndkVersion}")
+        def host = System.getProperty("os.name").toLowerCase().contains("mac") ? "darwin-x86_64" : "linux-x86_64"
+        def compiler = new File(ndkRoot, "toolchains/llvm/prebuilt/${host}/bin/aarch64-linux-android24-clang++")
+        def destination = new File(qaProbeDirectory.get().asFile, "arm64-v8a/libhoyst_qa_probe.so")
+        destination.parentFile.mkdirs()
+        exec {
+            commandLine compiler, "-shared", "-fPIC", "-g", "-O0", "-Wl,-z,max-page-size=16384", "-Wl,--build-id=sha1", file("src/qa/cpp/HoystNativeQaProbe.cpp"), "-o", destination
+        }
+    }
+}
+tasks.matching { it.name == "preQaBuild" }.configureEach { dependsOn compileQaCrashProbe }
+
+// Generate and upload maps for the exact distributed JavaScript bundle.
+project.ext.sentryCli = [sentryProperties: file("sentry.properties")]
+apply from: "../../node_modules/@sentry/react-native/sentry.gradle"

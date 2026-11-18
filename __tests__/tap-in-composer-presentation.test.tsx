@@ -171,6 +171,46 @@ it('uses native view-local keyboard overlap rather than physical screen coordina
   await act(async () => tree.unmount());
 });
 
+it('lets the Android native sheet size the viewport and anchor its action footer', async () => {
+  const platform = jest.replaceProperty(ReactNative.Platform, 'OS', 'android');
+  const navigation = {
+    setOptions: jest.fn(),
+    addListener: jest.fn(() => jest.fn()),
+  };
+  let tree!: renderer.ReactTestRenderer;
+  try {
+    await act(async () => {
+      tree = mount(
+        <ComposerSheet
+          navigation={navigation as never}
+          footer={<DSButton label="Tap In" onPress={() => {}} />}>
+          <TextInput value="20" />
+        </ComposerSheet>,
+      );
+    });
+    await act(async () => {
+      tree.root.findByType(ScrollView).props.onContentSizeChange(402, 600);
+      tree.root
+        .findAllByProps({testID: 'tap-in-composer-action-footer-position'})[0]
+        .props.onLayout({nativeEvent: {layout: {height: 100}}});
+    });
+    const frame = StyleSheet.flatten(
+      tree.root.findAllByProps({testID: 'tap-in-composer-sheet-frame'})[0]
+        .props.style,
+    );
+    expect(frame.flex).toBe(1);
+    expect(frame.height).toBeUndefined();
+    expect(navigation.setOptions.mock.calls.at(-1)?.[0]).toMatchObject({
+      sheetAllowedDetents: [0.92],
+      sheetInitialDetentIndex: 0,
+    });
+    expect(tree.root.findByType(ScrollView).props.nestedScrollEnabled).toBe(true);
+  } finally {
+    await act(async () => tree?.unmount());
+    platform.restore();
+  }
+});
+
 it('fits a large quantity inside a sheet narrower than its presenting window', async () => {
   const dimensions = jest.spyOn(ReactNative, 'useWindowDimensions').mockReturnValue({width: 951, height: 669, scale: 3, fontScale: 2});
   let tree!: renderer.ReactTestRenderer;

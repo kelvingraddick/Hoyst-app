@@ -49,7 +49,10 @@ import {
   typography,
   type CategoryTone,
 } from '../../../design/system';
-import {getTapInSheetDetents} from '../../../navigation/tap-in-sheet-options';
+import {
+  getTapInSheetDetents,
+  TAP_IN_EXPANDED_DETENT,
+} from '../../../navigation/tap-in-sheet-options';
 import type {RootStackParamList} from '../../../navigation/types';
 import type {CircleDetailModel} from '../../../types/models';
 import {
@@ -158,7 +161,10 @@ export function ComposerSheet({
       return;
     }
     // Keeping the existing second stop retains a user's expanded selection.
-    const detents = getTapInSheetDetents(naturalHeight, maximumHeight);
+    const detents =
+      Platform.OS === 'android'
+        ? [TAP_IN_EXPANDED_DETENT]
+        : getTapInSheetDetents(naturalHeight, maximumHeight);
     navigation.setOptions({
       sheetAllowedDetents: detents,
       sheetInitialDetentIndex: isExpanded ? detents.length - 1 : 0,
@@ -185,7 +191,9 @@ export function ComposerSheet({
         styles.sheet,
         {
           backgroundColor: theme.canvas,
-          height: frameHeight,
+          // Android's native sheet owns its viewport. A measured content height
+          // can extend below its initial native stop and hide the action dock.
+          ...(Platform.OS === 'android' ? {flex: 1} : {height: frameHeight}),
           paddingBottom: Platform.OS === 'ios' ? keyboardInset : 0,
         },
       ]}
@@ -217,6 +225,7 @@ export function ComposerSheet({
           ref={scrollRef}
           style={{flex: 1, overflow: 'hidden'}}
           bounces={false}
+          nestedScrollEnabled={Platform.OS === 'android'}
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}

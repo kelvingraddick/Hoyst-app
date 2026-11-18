@@ -1,5 +1,4 @@
 import {sanitizeMonitoringEvent} from './sanitize-event';
-import {Platform} from 'react-native';
 import {env} from '../../config/env';
 import {getInstalledAppInfo} from '../../features/settings/services/app-info';
 
@@ -18,7 +17,7 @@ export function initializeMonitoring(): void {
     const {version, build} = getInstalledAppInfo();
     Sentry.init({
       dsn: env.sentryDsn,
-      environment: env.appEnv,
+      environment: env.analyticsInternal ? 'internal-qa' : env.appEnv,
       release: `hoyst@${version ?? 'unknown'}+${build ?? 'unknown'}`,
       dist: build,
       sendDefaultPii: false,
@@ -28,7 +27,7 @@ export function initializeMonitoring(): void {
       attachScreenshot: false,
       attachViewHierarchy: false,
       enableCaptureFailedRequests: false,
-      enableNative: Platform.OS === 'ios',
+      enableNative: true,
       autoInitializeNativeSdk: false,
       beforeSend: sanitizeMonitoringEvent,
     });
