@@ -1,0 +1,110 @@
+--- live/terms.html
++++ draft/terms.html
+@@ -1,11 +1,12 @@
+ <!DOCTYPE html>
+ <html lang="en">
+   <head>
++    <meta name="robots" content="noindex, nofollow, noarchive" />
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <meta name="theme-color" content="#090b12" />
+     <meta name="description" content="Hoyst Terms of Service." />
+-    <title>Terms of Service | Hoyst</title>
++    <title>Terms of Service (Global beta draft) | Hoyst</title>
+     <link rel="icon" href="/assets/hoyst-icon.png" />
+     <link rel="stylesheet" href="/legal.css" />
+   </head>
+@@ -17,19 +18,20 @@
+           ><img class="logo" src="/assets/hoyst-logo.png" alt="Hoyst"
+         /></a>
+         <nav aria-label="Legal pages">
+-          <a href="/privacy">Privacy Policy</a>
+-          <a href="/terms" aria-current="page">Terms</a>
++          <a href="/review/privacy">Privacy Policy</a>
++          <a href="/review/terms" aria-current="page">Terms</a>
+           <a href="mailto:development@wavelinkllc.com">Contact support</a>
+         </nav>
+       </header>
+       <main id="main">
++<aside class="draft" aria-label="Draft status"><strong>Reviewed global beta candidate. Not yet effective.</strong><p>Prepared November 18, 2026. No publication date has been set. The existing app acknowledgment identifier remains 2026-10-17.</p></aside>
+         <div class="eyebrow">Using Hoyst</div>
+         <h1>Terms of Service</h1>
+         <p class="intro">
+           These terms explain your responsibilities when using Hoyst and how
+           commitments, shared content, and rewards work.
+         </p>
+-        <p class="date">Effective October 17, 2026.</p>
++        <p class="date">Proposed global beta update, November 18, 2026. Effective date will be set at publication after release checks. Existing acknowledgment ID: 2026-10-17.</p>
+         <div class="layout">
+           <nav class="contents" aria-label="Terms contents">
+             <h2>On this page</h2>
+@@ -64,15 +66,17 @@
+                 effective terms, do not use the service.
+               </p>
+               <p>
+-                Hoyst is offered to people in the
+-                <strong>United States who are 18 or older</strong>
+-                and legally able to enter into this agreement. People under 18
++                Hoyst is offered to people <strong>18 or older</strong> who are
++                legally able to enter into this agreement, in countries where
++                the relevant app distribution platform supports the Hoyst beta.
++                The beta is provided in English. Store, provider, and local
++                service restrictions may affect availability. People under 18
+                 may not use Hoyst. Use Hoyst lawfully and do not impersonate
+                 another person or create an account for someone else without
+                 authorization.
+               </p>
+               <p>
+-                The <a href="/privacy">Privacy Policy</a> explains how
++                The <a href="/review/privacy">Privacy Policy</a> explains how
+                 information is processed. Optional device permissions and any
+                 legally required consents are separate from general acceptance
+                 of these terms.
+@@ -157,7 +161,7 @@
+                 their members. Members can see content shared within their
+                 Circle, and invitation links or exported content can be
+                 forwarded. Read the
+-                <a href="/privacy#visibility"
++                <a href="/review/privacy#visibility"
+                   >visibility section of the Privacy Policy</a
+                 >
+                 before sharing information you consider sensitive.
+@@ -265,7 +269,7 @@
+                 and, where enabled, Google Gemini and RevenueCat. Sign-in
+                 providers, stores, email apps, and other services you choose may
+                 also have their own terms and policies. The
+-                <a href="/privacy#providers">Privacy Policy</a> describes
++                <a href="/review/privacy#providers">Privacy Policy</a> describes
+                 relevant information sharing.
+               </p>
+               <p>
+@@ -305,7 +309,10 @@
+                 The app license presented with your App Store download governs
+                 that license. These service terms supplement it and do not
+                 change Apple’s terms.
+-              </p>
++              </p><p>For Android downloads, Google Play’s applicable terms and
++              distribution rules also apply. These service terms do not replace
++              the terms of Apple or Google, or waive mandatory consumer rights
++              available where you live.</p>
+             </section>
+             <section id="ending">
+               <h2>9. Ending your use</h2>
+@@ -314,7 +321,7 @@
+                 not delete your account. Use Profile → Settings → Delete account
+                 to request in-app account deletion, or contact support if you
+                 cannot sign in. See the
+-                <a href="/privacy#retention">Privacy Policy</a> for retention
++                <a href="/review/privacy#retention">Privacy Policy</a> for retention
+                 and deletion details.
+               </p>
+               <p>
+@@ -387,7 +394,7 @@
+       <footer>
+         <p>© 2026 Hoyst. All rights reserved.</p>
+         <nav aria-label="Footer">
+-          <a href="/">Hoyst home</a><a href="/privacy">Privacy Policy</a
++          <a href="/">Hoyst home</a><a href="/review/privacy">Privacy Policy</a
+           ><a href="mailto:development@wavelinkllc.com">Contact support</a>
+         </nav>
+       </footer>

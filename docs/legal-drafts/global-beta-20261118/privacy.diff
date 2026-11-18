@@ -1,0 +1,94 @@
+--- live/privacy.html
++++ draft/privacy.html
+@@ -1,11 +1,12 @@
+ <!DOCTYPE html>
+ <html lang="en">
+   <head>
++    <meta name="robots" content="noindex, nofollow, noarchive" />
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+     <meta name="theme-color" content="#090b12" />
+     <meta name="description" content="Hoyst Privacy Policy." />
+-    <title>Privacy Policy | Hoyst</title>
++    <title>Privacy Policy (Global beta draft) | Hoyst</title>
+     <link rel="icon" href="/assets/hoyst-icon.png" />
+     <link rel="stylesheet" href="/legal.css" />
+   </head>
+@@ -17,12 +18,13 @@
+           ><img class="logo" src="/assets/hoyst-logo.png" alt="Hoyst"
+         /></a>
+         <nav aria-label="Legal pages">
+-          <a href="/privacy" aria-current="page">Privacy Policy</a>
+-          <a href="/terms">Terms</a>
++          <a href="/review/privacy" aria-current="page">Privacy Policy</a>
++          <a href="/review/terms">Terms</a>
+           <a href="mailto:development@wavelinkllc.com">Contact support</a>
+         </nav>
+       </header>
+       <main id="main">
++<aside class="draft" aria-label="Draft status"><strong>Reviewed global beta candidate. Not yet effective.</strong><p>Prepared November 18, 2026. No publication date has been set. The existing app acknowledgment identifier remains 2026-10-17.</p></aside>
+         <div class="eyebrow">Your information</div>
+         <h1>Privacy Policy</h1>
+         <p class="intro">
+@@ -30,10 +32,7 @@
+           with a Circle. This policy explains the information involved and the
+           choices you have.
+         </p>
+-        <p class="date">
+-          Effective October 17, 2026. Analytics disclosures updated October 21,
+-          2026.
+-        </p>
++        <p class="date">Proposed global beta update, November 18, 2026. Effective date will be set at publication after release checks. Existing acknowledgment ID: 2026-10-17.</p>
+         <div class="layout">
+           <nav class="contents" aria-label="Policy contents">
+             <h2>On this page</h2>
+@@ -59,7 +58,9 @@
+                 Georgia 31804-3908, United States, referred to as “Hoyst,” “we,”
+                 or “us.” Wave Link, LLC is based in Georgia. This policy covers
+                 the Hoyst app, hoyst.app, and related support services. Hoyst is
+-                offered to users in the United States.
++                offered in English to adults 18 or older in countries where the
++                relevant distribution platform supports the Hoyst beta, subject
++                to store, provider, and local service availability.
+               </p>
+               <p>
+                 For privacy questions or requests, email
+@@ -436,17 +437,24 @@
+                 suspect unauthorized access.
+               </p>
+               <p>
+-                Hoyst and its providers may process information in the United
+-                States and other countries where they operate. Privacy laws can
+-                differ between countries. Where required, appropriate transfer
+-                safeguards must apply.
++                Hoyst is operated from the United States. Hoyst and the service
++                providers described in this policy may process information in
++                the United States and other countries where they operate,
++                including countries outside your country of residence. Privacy
++                laws can differ between countries. Where applicable law requires
++                a transfer mechanism or additional safeguards, those requirements
++                must be met. Contact development@wavelinkllc.com to ask about
++                processing locations and any applicable transfer safeguards,
++                including how to obtain a copy. Accepting the Terms does not
++                waive privacy rights or replace any separate consent required
++                by applicable law.
+               </p>
+             </section>
+             <section id="children">
+               <h2>9. Age eligibility</h2>
+               <p>
+                 Hoyst is intended for
+-                <strong>adults aged 18 or older in the United States</strong>.
++                <strong>adults aged 18 or older</strong> in supported countries.
+                 People under 18 may not use Hoyst. We do not knowingly seek
+                 personal information from people under 18. If you believe a
+                 minor has provided information, contact development@wavelinkllc.com so we
+@@ -477,7 +485,7 @@
+       <footer>
+         <p>© 2026 Hoyst. All rights reserved.</p>
+         <nav aria-label="Footer">
+-          <a href="/">Hoyst home</a><a href="/terms">Terms</a
++          <a href="/">Hoyst home</a><a href="/review/terms">Terms</a
+           ><a href="mailto:development@wavelinkllc.com">Contact support</a>
+         </nav>
+       </footer>
