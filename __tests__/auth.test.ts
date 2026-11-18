@@ -1191,8 +1191,8 @@ describe('settings store', () => {
     useSettingsStore.getState().reset();
   });
 
-  it('defaults appearance to dark', () => {
-    expect(useSettingsStore.getState().appearance).toBe('dark');
+  it('defaults appearance to system', () => {
+    expect(useSettingsStore.getState().appearance).toBe('system');
   });
 
   it('updates appearance preference', () => {
@@ -1218,7 +1218,7 @@ describe('settings store', () => {
 
     useSettingsStore.getState().reset();
 
-    expect(useSettingsStore.getState().appearance).toBe('dark');
+    expect(useSettingsStore.getState().appearance).toBe('system');
     expect(useSettingsStore.getState().notifications).toEqual({
       discovery: true,
       nudgePrompts: true,

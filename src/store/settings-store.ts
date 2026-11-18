@@ -34,7 +34,7 @@ const defaultNotifications = {
   tapInReminders: true,
 };
 
-const defaultAppearance: AppearancePreference = 'dark';
+const defaultAppearance: AppearancePreference = 'system';
 
 function normalizePersistedNotifications(
   value: unknown,
