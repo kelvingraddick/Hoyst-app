@@ -9,6 +9,7 @@ const {
   createCircle,
   updateCircle,
   joinCircle,
+  reviewJoinRequest,
 } = require('../functions/lib/circles');
 const {completeProfile} = require('../functions/lib/auth');
 const {acceptLegalTerms} = require('../functions/lib/auth/legal');
@@ -57,6 +58,51 @@ const payload = {
   privacy: 'public',
   timezone: 'UTC',
 };
+test('owner approval activates the pending member exactly once and preserves the next-opening rule', async () => {
+  const created = await call(createCircle, {
+    ...payload,
+    title: 'Approval verification',
+    joinMode: 'request_to_join',
+  });
+  const circleRef = db.doc(`circles/${created.circleId}`);
+  refs.push(circleRef);
+  const request = {circleId: created.circleId, requesterId: other, approved: true};
+
+  assert.equal(
+    (await call(joinCircle, {circleId: created.circleId}, other)).status,
+    'pending',
+  );
+  assert.equal((await circleRef.get()).data().memberCount, 1);
+  assert.equal(
+    (await circleRef.collection('members').doc(other).get()).data().status,
+    'pending',
+  );
+  await assert.rejects(
+    call(reviewJoinRequest, request, other),
+    error => error.code === 'permission-denied',
+  );
+  assert.equal((await call(reviewJoinRequest, request)).status, 'approved');
+  const member = (await circleRef.collection('members').doc(other).get()).data();
+  assert.equal(member.status, 'active');
+  assert.equal(member.opportunityEligibility, 'next_opening');
+  assert.equal((await circleRef.get()).data().memberCount, 2);
+  assert.equal(
+    (await circleRef.collection('joinRequests').doc(other).get()).data().status,
+    'approved',
+  );
+  const refreshed = await call(
+    resolveCircleInvite,
+    {inviteCode: created.inviteCode},
+    other,
+  );
+  assert.equal(refreshed.viewerMembershipStatus, 'active');
+  assert.equal(refreshed.memberCount, 2);
+  await assert.rejects(
+    call(reviewJoinRequest, request),
+    error => error.code === 'not-found',
+  );
+  assert.equal((await circleRef.get()).data().memberCount, 2);
+});
 before(async () => {
   for (const [uid, handle] of [
     [owner, 'onboarding_owner'],
