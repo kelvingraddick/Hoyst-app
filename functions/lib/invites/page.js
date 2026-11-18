@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.renderInvitePage = renderInvitePage;
 const commitment_appearance_1 = require("../shared/commitment-appearance");
 const page_1 = require("../website/page");
-const testFlightUrl = 'https://testflight.apple.com/join/uzrHGy3t';
+const platforms_1 = require("../website/platforms");
 function renderInvitePage({ description, inviteCode, preview, statusCode, title, }) {
     const available = statusCode === 200 && preview && inviteCode;
     const appearance = preview
@@ -49,9 +49,14 @@ function renderInvitePage({ description, inviteCode, preview, statusCode, title,
       <div class="invite-welcome"><img src="/assets/hoy-green.webp" width="384" height="384" alt="Hoy, Hoyst’s friendly green companion"><p class="speech">${available ? 'You’re<br>invited.' : 'Another Circle<br>is out there.'}</p></div>
       <div class="invite-copy">${detail}<div class="invite-actions">
         ${available
-            ? `<a class="button" data-beta-action="open_app" href="hoyst://join/${(0, page_1.escapeHtml)(inviteCode)}">Open Hoyst</a><a class="button button-outline" data-beta-action="testflight" href="${testFlightUrl}">Install with TestFlight</a><p class="install-note">New here? Install Hoyst, return to this page, then tap <strong>Open Hoyst</strong>.</p>`
-            : `<a class="button" data-beta-action="testflight" href="${testFlightUrl}">Try Hoyst on iPhone</a><a class="button button-outline" href="/">Learn about Hoyst</a>`}
-        <p class="install-note">Free iPhone beta. United States. Ages 18+.<br>Need help? <a href="mailto:development@wavelinkllc.com">Email Hoyst</a> or <a data-beta-action="support" data-channel="instagram" href="https://www.instagram.com/kg.codes/">message @kg.codes</a>.</p>
+            ? `<a class="button open-hoyst-action" data-beta-action="open_app" href="hoyst://join/${(0, page_1.escapeHtml)(inviteCode)}">Open Hoyst</a><p class="install-note">Already have Hoyst? Open this Circle in the app.</p>`
+            : '<a class="text-link" href="/">Learn about Hoyst</a>'}
+        ${(0, platforms_1.platformActions)({ install: Boolean(available) })}
+        ${(0, platforms_1.platformInstructions)({ invitation: Boolean(available) })}
+        ${available
+            ? '<p class="install-note">After installing Hoyst on either platform, return to this Circle invitation and tap <strong>Open Hoyst</strong>. Installation does not automatically recover your invitation.</p>'
+            : ''}
+        <p class="install-note">Free beta for iPhone and Android. English. Ages 18+. Available where the respective stores support the beta.<br>Need help? <a href="mailto:development@wavelinkllc.com">Email Hoyst</a> or <a data-beta-action="support" data-channel="instagram" href="https://www.instagram.com/kg.codes/">message @kg.codes</a>.</p>
       </div></div></section></main>`,
     });
 }

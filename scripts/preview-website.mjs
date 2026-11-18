@@ -47,6 +47,7 @@ const types = {
   '.svg': 'image/svg+xml',
   '.ttf': 'font/ttf',
   '.txt': 'text/plain',
+  '.json': 'application/json',
 };
 const preview = {
   circleId: 'workout-demo',
@@ -65,6 +66,49 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, origin);
   res.setHeader('Cache-Control', 'no-store');
   try {
+    // Local previews must not send synthetic acquisition events to PostHog.
+    if (url.pathname === '/beta-config.js') {
+      res.writeHead(200, {'Content-Type': 'text/javascript'});
+      res.end(
+        'window.HOYST_BETA_CONFIG = {posthogProjectKey:"",posthogHost:"https://us.i.posthog.com",updatesUrl:""};',
+      );
+      return;
+    }
+    if (
+      url.pathname === '/review/privacy' ||
+      url.pathname === '/review/terms'
+    ) {
+      const policy = url.pathname.split('/')[2];
+      res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+      res.end(
+        await readFile(
+          resolve('docs/legal-drafts/global-beta-20261118', policy + '.html'),
+        ),
+      );
+      return;
+    }
+    if (url.pathname === '/review/privacy-safety') {
+      res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+      res.end(
+        await readFile(
+          resolve(
+            'docs/legal-drafts/global-beta-20261118/safety-supplement/proposed-privacy.html',
+          ),
+        ),
+      );
+      return;
+    }
+    if (url.pathname === '/review/delete-account') {
+      res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'});
+      res.end(
+        await readFile(
+          resolve(
+            'docs/legal-drafts/account-deletion-20261118/delete-account.html',
+          ),
+        ),
+      );
+      return;
+    }
     if (url.pathname.startsWith('/join/')) {
       let state = url.pathname.split('/')[2];
       const valid = [

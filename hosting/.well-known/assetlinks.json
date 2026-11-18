@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wavelinkllc.hoyst",
+      "sha256_cert_fingerprints": [
+        "28:B0:8A:40:29:85:4F:8C:F4:8D:DF:49:11:DA:0B:E0:5C:C4:DA:A4:77:C9:89:E4:D2:6D:A9:DC:AD:A3:4E:82"
+      ]
+    }
+  }
+]

@@ -1,7 +1,7 @@
 import {resolveAppearance} from '../shared/commitment-appearance';
 import type {CircleInvitePreview} from '../shared/invite-code';
 import {escapeHtml, websitePage} from '../website/page';
-const testFlightUrl = 'https://testflight.apple.com/join/uzrHGy3t';
+import {platformActions, platformInstructions} from '../website/platforms';
 export function renderInvitePage({
   description,
   inviteCode,
@@ -77,12 +77,19 @@ export function renderInvitePage({
       <div class="invite-copy">${detail}<div class="invite-actions">
         ${
           available
-            ? `<a class="button" data-beta-action="open_app" href="hoyst://join/${escapeHtml(
+            ? `<a class="button open-hoyst-action" data-beta-action="open_app" href="hoyst://join/${escapeHtml(
                 inviteCode!,
-              )}">Open Hoyst</a><a class="button button-outline" data-beta-action="testflight" href="${testFlightUrl}">Install with TestFlight</a><p class="install-note">New here? Install Hoyst, return to this page, then tap <strong>Open Hoyst</strong>.</p>`
-            : `<a class="button" data-beta-action="testflight" href="${testFlightUrl}">Try Hoyst on iPhone</a><a class="button button-outline" href="/">Learn about Hoyst</a>`
+              )}">Open Hoyst</a><p class="install-note">Already have Hoyst? Open this Circle in the app.</p>`
+            : '<a class="text-link" href="/">Learn about Hoyst</a>'
         }
-        <p class="install-note">Free iPhone beta. United States. Ages 18+.<br>Need help? <a href="mailto:development@wavelinkllc.com">Email Hoyst</a> or <a data-beta-action="support" data-channel="instagram" href="https://www.instagram.com/kg.codes/">message @kg.codes</a>.</p>
+        ${platformActions({install: Boolean(available)})}
+        ${platformInstructions({invitation: Boolean(available)})}
+        ${
+          available
+            ? '<p class="install-note">After installing Hoyst on either platform, return to this Circle invitation and tap <strong>Open Hoyst</strong>. Installation does not automatically recover your invitation.</p>'
+            : ''
+        }
+        <p class="install-note">Free beta for iPhone and Android. English. Ages 18+. Available where the respective stores support the beta.<br>Need help? <a href="mailto:development@wavelinkllc.com">Email Hoyst</a> or <a data-beta-action="support" data-channel="instagram" href="https://www.instagram.com/kg.codes/">message @kg.codes</a>.</p>
       </div></div></section></main>`,
   });
 }

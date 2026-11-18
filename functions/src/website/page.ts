@@ -1,3 +1,4 @@
+import {platformActions} from './platforms';
 export function escapeHtml(value: string) {
   return value
     .replaceAll('&', '&amp;')
@@ -23,15 +24,21 @@ export function websitePage({
     title,
   )}"><meta property="og:description" content="${escapeHtml(
     description,
-  )}"><meta property="og:image" content="https://hoyst.app/assets/hoyst-icon.png"><meta name="twitter:card" content="summary"><link rel="icon" href="/assets/hoyst-icon.png"><link rel="stylesheet" href="/site.css"><title>${escapeHtml(
+  )}"><meta property="og:image" content="https://hoyst.app/assets/hoyst-icon.png"><meta name="twitter:card" content="summary"><link rel="icon" href="/assets/hoyst-icon.png"><link rel="stylesheet" href="/site.css?v=platforms-20261118"><title>${escapeHtml(
     title,
-  )} | Hoyst</title></head><body class="invite-page"><a class="skip-link" href="#main">Skip to content</a><header class="site-header shell"><a class="brand" href="/" aria-label="Hoyst home"><img src="/assets/hoyst-logo-black.webp" width="380" height="160" alt="Hoyst"></a><a class="text-link" href="/#how-it-works">Meet Hoyst</a></header>${content}<footer class="site-footer shell"><span>Your goals deserve good company.</span><div class="footer-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a data-beta-action="support" href="mailto:development@wavelinkllc.com">Contact Hoyst</a>${
+  )} | Hoyst</title></head><body class="invite-page"><a class="skip-link" href="#main">Skip to content</a><header class="site-header shell${
+    analytics ? ' platform-header' : ''
+  }"><a class="brand" href="/" aria-label="Hoyst home"><img src="/assets/hoyst-logo-black.webp" width="380" height="160" alt="Hoyst"></a><a class="text-link" href="/#how-it-works">Meet Hoyst</a>${
+    analytics ? platformActions({compact: true}) : ''
+  }</header>${content}<footer class="site-footer shell"><span>Your goals deserve good company.</span>${
+    analytics ? platformActions({compact: true}) : ''
+  }<div class="footer-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a data-beta-action="support" href="mailto:development@wavelinkllc.com">Contact Hoyst</a>${
     analytics
       ? '<button type="button" data-analytics-toggle>Analytics preferences</button>'
       : ''
   }</div></footer>${
     analytics
-      ? '<script src="/beta-config.js"></script><script src="/beta.js" defer></script>'
+      ? '<script src="/platform-config.js?v=20261118"></script><script src="/platforms.js?v=20261118" defer></script><script src="/beta-config.js"></script><script src="/beta.js?v=20261118-platforms" defer></script>'
       : ''
   }</body></html>`;
 }
