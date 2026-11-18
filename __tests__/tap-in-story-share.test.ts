@@ -169,10 +169,15 @@ describe('Tap In story sharing', () => {
             : 'months'
         }`,
       );
+      expect(story.personalProgress.streakLabel).toBe(
+        `0-${
+          cadence === 'daily' ? 'day' : cadence === 'weekly' ? 'week' : 'month'
+        } streak`,
+      );
       expect(story.groupProgress?.value).toBe('2 of 4 members met goal');
       expect(story.dateLabel).toBe('Oct 17, 2026');
       expect(story.headerLabel).toBe(
-        'OCT 17, 2026 · I TAPPED IN ON MY ACCOUNTABILITY CIRCLE:',
+        'I tapped in with my accountability circle.',
       );
     },
   );
@@ -186,7 +191,7 @@ describe('Tap In story sharing', () => {
     expect(story.inviteUrl).toBeUndefined();
     expect(story.ctaLabel).toBe('Tapped in on Hoyst');
     expect(story.headerLabel).toContain(
-      '· I TAPPED IN ON MY PERSONAL COMMITMENT:',
+      'I tapped in on my personal commitment.',
     );
   });
 
@@ -198,7 +203,12 @@ describe('Tap In story sharing', () => {
     'formats %s quantities and status',
     (commitmentType, goal, status, statusLabel) => {
       const story = buildTapInStoryShareData({
-        detail: {...detail, commitmentType, buildTrackingMode: 'quantity'},
+        detail: {
+          ...detail,
+          commitmentType,
+          buildTrackingMode:
+            commitmentType === 'limit' ? 'confirmation' : 'quantity',
+        },
         tapIn: {
           dateKey: '2026-10-17',
           currentValue: 12,
@@ -209,7 +219,7 @@ describe('Tap In story sharing', () => {
       });
       expect(story.result).not.toHaveProperty('goalLabel');
       expect(story.result).toEqual({
-        quantityLabel: '12 pages',
+        quantityLabel: `${commitmentType === 'build' ? '+' : ''}12 pages`,
         statusLabel,
       });
     },
@@ -239,7 +249,7 @@ describe('Tap In story sharing', () => {
         unitLabel: 'pages',
       },
     });
-    expect(story.result.quantityLabel).toBe('12 pages');
+    expect(story.result.quantityLabel).toBe('+12 pages');
     expect(story.result).not.toHaveProperty('goalLabel');
   });
 
@@ -270,9 +280,54 @@ describe('Tap In story sharing', () => {
         },
       },
     });
+    expect(story.personalProgress.streakLabel).toBeUndefined();
     expect(story.personalProgress.value).toBe('Progress unavailable');
     expect(story.personalProgress).not.toHaveProperty('fraction');
     expect(story.groupProgress?.value).toBe('No eligible goal');
+  });
+
+  it.each(['avoid', 'build'] as const)(
+    'omits stale quantities for %s confirmation goals',
+    commitmentType => {
+      const story = buildTapInStoryShareData({
+        detail: {...detail, commitmentType, buildTrackingMode: 'confirmation'},
+        tapIn: {
+          dateKey: '2026-11-05',
+          status: 'done',
+          currentValue: 1,
+          unitLabel: 'units',
+        },
+      });
+      expect(story.result.quantityLabel).toBeUndefined();
+      expect(story.result.statusLabel).toBe('Goal met');
+    },
+  );
+
+  it('previews five active members and leaves the remaining count for overflow', () => {
+    const members = Array.from({length: 8}, (_, i) => ({
+      id: String(i),
+      name: `Member ${i}`,
+      initials: String(i),
+      state: 'done' as const,
+    }));
+    const story = buildTapInStoryShareData({
+      detail: {
+        ...detail,
+        memberCount: 12,
+        members: [
+          {...members[0], id: 'pending', membershipStatus: 'pending'},
+          ...members,
+        ],
+      },
+    });
+    expect(story.members.map(member => member.id)).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+    expect(story.memberCount - story.members.length).toBe(7);
   });
 
   it('returns the two share templates whether or not a Tap In photo exists', () => {

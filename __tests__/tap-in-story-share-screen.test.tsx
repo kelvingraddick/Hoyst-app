@@ -161,30 +161,44 @@ describe('TapInStoryShareScreen', () => {
         Object.assign(event, {nativeEvent: null});
       });
 
-      expect(
-        tree.root.findByType(ScrollView).props.style,
-      ).toEqual(expect.arrayContaining([{height: 373, width: 280}]));
+      expect(tree.root.findByType(ScrollView).props.style).toEqual(
+        expect.arrayContaining([{height: 373, width: 280}]),
+      );
     } finally {
       await act(async () => tree.unmount());
     }
   });
 
   it('retains the selected story on resize without cancelling dot navigation animation', async () => {
-    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => undefined);
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype, 'scrollTo')
+      .mockImplementation(() => undefined);
     const tree = await renderStoryShareScreen({photoUri: 'file:///proof.jpg'});
     try {
       await act(async () => {
-        tree.root.findByProps({accessibilityLabel: 'Show story option 2'}).props.onPress();
+        tree.root
+          .findByProps({accessibilityLabel: 'Show story option 2'})
+          .props.onPress();
       });
-      expect(scrollTo.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({animated: true}));
-      expect(tree.root.findAllByType(TapInStoryTemplateCard)[0].props.templateId).toBe('transparentOverlay');
+      expect(scrollTo.mock.calls.at(-1)?.[0]).toEqual(
+        expect.objectContaining({animated: true}),
+      );
+      expect(
+        tree.root.findAllByType(TapInStoryTemplateCard)[0].props.templateId,
+      ).toBe('transparentOverlay');
       scrollTo.mockClear();
-      const block = tree.root.findAll(node => typeof node.props.onLayout === 'function' && node.type === View)[0];
+      const block = tree.root.findAll(
+        node => typeof node.props.onLayout === 'function' && node.type === View,
+      )[0];
       await act(async () => {
-        block.props.onLayout({nativeEvent: {layout: {width: 280, height: 500}}});
+        block.props.onLayout({
+          nativeEvent: {layout: {width: 280, height: 500}},
+        });
       });
       expect(scrollTo).toHaveBeenLastCalledWith({x: 280, animated: false});
-      expect(tree.root.findAllByType(TapInStoryTemplateCard)[0].props.templateId).toBe('transparentOverlay');
+      expect(
+        tree.root.findAllByType(TapInStoryTemplateCard)[0].props.templateId,
+      ).toBe('transparentOverlay');
       expect(mockLoadStoryContext).toHaveBeenCalledTimes(1);
     } finally {
       await act(async () => tree.unmount());
@@ -237,39 +251,57 @@ describe('TapInStoryShareScreen', () => {
     jest.restoreAllMocks();
   });
 
-  it('groups the tap-in amount and status under Your progress and shows both flame icons', async () => {
+  it('shows only the result and one streak, with light vertical dividers', async () => {
     const tree = await renderStoryShareScreen({
       currentValue: 12,
       unitLabel: 'pages',
       status: 'partial',
     });
-    const sections = tree.root.findAll(
+    const rows = tree.root.findAll(
       node =>
-        node.type === View &&
-        node.props.testID === 'tap-in-story-your-progress',
+        node.type === View && node.props.testID === 'tap-in-story-result-row',
     );
-    expect(sections).toHaveLength(3);
-    for (const section of sections) {
-      const result = section.findAll(
-        node =>
-          node.type === View &&
-          node.props.testID === 'tap-in-story-this-tap-in',
-      )[0];
-      const text = result
-        .findAllByType(HoystText)
-        .map(node => node.props.children);
-      expect(text).toEqual(['This Tap In', '12 pages', 'Partial']);
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      expect(
+        row.findAllByType(HoystText).map(node => node.props.children),
+      ).toEqual(['+12 pages', 'Partial', '3-week streak']);
+      expect(row.findAllByType(Flame)).toHaveLength(1);
+      expect(
+        row.findAll(
+          node =>
+            node.type === View && node.props.testID === 'tap-in-story-divider',
+        ),
+      ).toHaveLength(2);
     }
-    expect(tree.root.findAllByType(Flame)).toHaveLength(6);
     for (const id of [
+      'tap-in-story-your-progress',
+      'tap-in-story-group-progress',
       'tap-in-story-activity',
-      'tap-in-story-result',
       'tap-in-story-note',
-      'tap-in-story-eyebrow',
+      'tap-in-story-cta',
     ]) {
       expect(tree.root.findAllByProps({testID: id})).toHaveLength(0);
     }
-    expect(JSON.stringify(tree.toJSON())).not.toContain('Goal:');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Join this Circle on');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Move for 30 minutes');
+  });
+
+  it('keeps confirmation-only stories quantity-free and omits an unavailable streak', async () => {
+    mockLoadStoryContext.mockResolvedValueOnce({
+      tapIn: {dateKey: '2026-11-05', status: 'done'},
+    });
+    const tree = await renderStoryShareScreen({
+      circleMode: 'personal',
+      commitmentType: 'avoid',
+    });
+    expect(
+      tree.root.findAllByProps({testID: 'tap-in-story-quantity'}),
+    ).toHaveLength(0);
+    expect(tree.root.findAllByType(Flame)).toHaveLength(0);
+    expect(
+      tree.root.findAllByProps({testID: 'tap-in-story-divider'}),
+    ).toHaveLength(0);
   });
 
   it('shows the same two-card carousel when no Tap In photo exists', async () => {
@@ -286,7 +318,7 @@ describe('TapInStoryShareScreen', () => {
     ]);
   });
 
-  it('centers each export as one group with an inline Hoyst wordmark CTA', async () => {
+  it('keeps each export compact with an italic title and a standalone Hoyst wordmark', async () => {
     const tree = await renderStoryShareScreen();
 
     expect(
@@ -298,14 +330,14 @@ describe('TapInStoryShareScreen', () => {
     ).toHaveLength(3);
     expect(
       tree.root.findAll(
-        node => node.type === View && node.props.testID === 'tap-in-story-cta',
+        node =>
+          node.type === View && node.props.testID === 'tap-in-story-wordmark',
       ),
     ).toHaveLength(3);
     expect(
       tree.root.findAll(
         node =>
-          node.type === View &&
-          node.props.testID === 'tap-in-story-title-group',
+          node.type === View && node.props.testID === 'tap-in-story-header-row',
       ),
     ).toHaveLength(3);
 
@@ -339,9 +371,9 @@ describe('TapInStoryShareScreen', () => {
     expect(
       eyebrows.map(node => node.props.children.replace(/\s+/g, ' ')),
     ).toEqual([
-      'OCT 17, 2026 · I TAPPED IN ON MY ACCOUNTABILITY CIRCLE:',
-      'OCT 17, 2026 · I TAPPED IN ON MY ACCOUNTABILITY CIRCLE:',
-      'OCT 17, 2026 · I TAPPED IN ON MY ACCOUNTABILITY CIRCLE:',
+      'I tapped in with my accountability circle.',
+      'I tapped in with my accountability circle.',
+      'I tapped in with my accountability circle.',
     ]);
     expect(
       tree.root.findAll(
@@ -398,15 +430,13 @@ describe('TapInStoryShareScreen', () => {
   it('waits for photo and member images in the capture card', async () => {
     const tree = await renderStoryShareScreen({
       photoUri: 'file:///proof.jpg',
-      members: [
-        {
-          id: 'a',
-          name: 'Avery',
-          initials: 'AV',
-          state: 'done',
-          avatarUrl: 'https://example.com/avatar.png',
-        },
-      ],
+      members: Array.from({length: 5}, (_, index) => ({
+        id: String(index),
+        name: `Member ${index}`,
+        initials: String(index),
+        state: 'done',
+        avatarUrl: `https://example.com/avatar-${index}.png`,
+      })),
     });
     const capture = () => tree.root.findAllByType(TapInStoryTemplateCard)[0];
     const button = () => tree.root.findByProps({accessibilityLabel: 'More'});
@@ -415,10 +445,14 @@ describe('TapInStoryShareScreen', () => {
       capture().props.onImageSettled('file:///proof.jpg');
     });
     expect(button().props.disabled).toBe(true);
-    await act(async () => {
-      capture().props.onImageSettled('https://example.com/avatar.png');
-    });
-    expect(button().props.disabled).toBe(false);
+    for (let index = 0; index < 5; index += 1) {
+      await act(async () => {
+        capture().props.onImageSettled(
+          `https://example.com/avatar-${index}.png`,
+        );
+      });
+      expect(button().props.disabled).toBe(index < 4);
+    }
   });
 
   it('resolves a failed load without fabricating progress', async () => {

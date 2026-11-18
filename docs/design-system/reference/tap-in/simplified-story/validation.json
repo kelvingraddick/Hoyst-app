@@ -1,0 +1,242 @@
+[
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 8,
+    "file" : "android-confirmation.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 8,
+    "file" : "android-daily.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 8,
+    "file" : "android-failed.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 8,
+    "file" : "android-limit-daily-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 8,
+    "file" : "android-long-large-photo.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 8,
+    "file" : "android-monthly.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 8,
+    "file" : "android-movement-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 8,
+    "file" : "android-personal-avoid-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 8,
+    "file" : "android-reading-photo.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 8,
+    "file" : "android-reading-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 8,
+    "file" : "android-reading.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 8,
+    "file" : "android-unknown-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 16,
+    "file" : "ios-confirmation.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 16,
+    "file" : "ios-daily.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 16,
+    "file" : "ios-failed.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 16,
+    "file" : "ios-limit-daily-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 16,
+    "file" : "ios-long-large-photo.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 16,
+    "file" : "ios-monthly.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 16,
+    "file" : "ios-movement-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 16,
+    "file" : "ios-personal-avoid-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 16,
+    "file" : "ios-reading-photo.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 16,
+    "file" : "ios-reading-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 255,
+    "bitsPerSample" : 16,
+    "file" : "ios-reading.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  },
+  {
+    "alphaMax" : 255,
+    "alphaMin" : 0,
+    "bitsPerSample" : 16,
+    "file" : "ios-unknown-transparent.png",
+    "hasAlpha" : true,
+    "height" : 1920,
+    "passed" : true,
+    "width" : 1080
+  }
+]

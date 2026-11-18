@@ -36,6 +36,7 @@ export type TapInStoryProgress = {
   value: string;
   unitLabel?: string;
   streak: string;
+  streakLabel?: string;
 };
 
 export type TapInStoryShareData = {
@@ -198,6 +199,10 @@ function storyProgress(
       : `${covered} of ${required}`,
     unitLabel: known && required > 0 && !isGroup ? 'Tap Ins' : undefined,
     streak: formatCircleStreak(summary?.streak),
+    streakLabel:
+      summary?.streak.availability === 'ready' && summary.streak.count !== null
+        ? `${summary.streak.count}-${summary.streak.unit} streak`
+        : undefined,
   };
 }
 
@@ -245,13 +250,13 @@ export function buildTapInStoryShareData({
       ? []
       : detail?.members
           ?.filter(member => member.membershipStatus !== 'pending')
-          .slice(0, 3) ?? [],
+          .slice(0, 5) ?? [],
     photoUri,
     shareMessage,
     dateLabel,
-    headerLabel: `${dateLabel.toUpperCase()} · I TAPPED IN ON MY ${
-      personal ? 'PERSONAL COMMITMENT' : 'ACCOUNTABILITY CIRCLE'
-    }:`,
+    headerLabel: personal
+      ? 'I tapped in on my personal commitment.'
+      : 'I tapped in with my accountability circle.',
     result: {
       statusLabel:
         status === 'done' || status === 'covered'
@@ -264,12 +269,22 @@ export function buildTapInStoryShareData({
           ? 'Protected'
           : 'Result unavailable',
       quantityLabel:
+        detail?.commitmentType !== 'avoid' &&
+        !(
+          (detail?.commitmentType ?? 'build') === 'build' &&
+          detail?.buildTrackingMode === 'confirmation'
+        ) &&
         typeof moment?.currentValue === 'number' &&
         Number.isFinite(moment.currentValue)
-          ? formatCommitmentQuantity(
+          ? `${
+              (detail?.commitmentType ?? 'build') === 'build' &&
+              moment.currentValue >= 0
+                ? '+'
+                : ''
+            }${formatCommitmentQuantity(
               moment.currentValue,
               moment.unitLabel?.trim() || detail?.unitLabel || 'unit',
-            )
+            )}`
           : undefined,
     },
     personalProgress: storyProgress(

@@ -32,31 +32,44 @@ export function TapInStoryPreview({
   const [ready, setReady] = useState(!mode.includes('photo'));
   const long = mode.includes('long');
   const personal = mode.includes('personal');
+  const movement = mode.includes('movement');
+  const limit = mode.includes('limit');
+  const avoid = mode.includes('avoid');
+  const many = movement || mode.includes('many');
   const unknown = mode.includes('unknown');
   const cadence = mode.includes('monthly')
     ? 'monthly'
-    : mode.includes('daily')
+    : mode.includes('daily') || limit
     ? 'daily'
     : 'weekly';
   const unit =
     cadence === 'daily' ? 'day' : cadence === 'monthly' ? 'month' : 'week';
-  const confirmation = mode.includes('confirmation');
+  const confirmation = mode.includes('confirmation') || avoid;
   const templateId = mode.includes('transparent')
     ? 'transparentOverlay'
     : 'tapInMoment';
   const tapIn: TapInStoryMoment = {
-    dateKey: '2026-10-17',
-    status: confirmation
-      ? 'done'
-      : mode.includes('failed')
-      ? 'failed'
-      : 'partial',
+    dateKey: '2026-11-05',
+    status:
+      confirmation || movement || limit
+        ? 'done'
+        : mode.includes('failed')
+        ? 'failed'
+        : 'partial',
     ...(!confirmation
       ? {
-          currentValue: mode.includes('large') ? 12345.5 : 12,
-          targetValue: 20,
+          currentValue: mode.includes('large')
+            ? 12345.5
+            : movement
+            ? 45
+            : limit
+            ? 25
+            : 12,
+          targetValue: movement ? 45 : 20,
           unitLabel: mode.includes('large')
             ? 'minutes of focused practice'
+            : movement || limit
+            ? 'min'
             : 'pages',
         }
       : {}),
@@ -68,34 +81,68 @@ export function TapInStoryPreview({
     cadence,
     period: circlePeriodForDate(tapIn.dateKey, cadence),
     progress: {covered: 2, required: 4, outcome: 'open'},
-    streak: {count: 3, unit, availability: 'ready'},
+    streak: {
+      count: movement ? 4 : limit ? 6 : avoid ? 2 : 3,
+      unit,
+      availability: 'ready',
+    },
   };
   const story = buildTapInStoryShareData({
     detail: {
-      category: 'Learning',
+      category: movement ? 'Fitness' : limit || avoid ? 'Wellness' : 'Learning',
       circleMode: personal ? 'personal' : 'group',
-      title: long
+      title: movement
+        ? 'Making time for movement before the workday begins, one morning at a time'
+        : limit
+        ? 'Less scrolling, more living'
+        : avoid
+        ? 'No caffeine after lunch'
+        : long
         ? 'A wonderfully long Circle title for everyday readers'
         : 'A little reading, every day',
       commitment: long
         ? 'Read something worthwhile and make steady progress through the books we have been meaning to finish together.'
         : 'Read 20 pages, 4 times a week',
-      commitmentType: 'build',
-      buildTrackingMode: 'quantity',
+      commitmentType: avoid ? 'avoid' : limit ? 'limit' : 'build',
+      buildTrackingMode: confirmation ? 'confirmation' : 'quantity',
       commitmentCadence: cadence,
       inviteUrl: 'https://hoyst.app/join/preview',
-      memberCount: 8,
+      memberCount: many ? 12 : limit ? 2 : mode.includes('reading') ? 3 : 8,
       members: [
-        {id: 'a', name: 'Avery', initials: 'AV', state: 'done'},
-        {id: 'b', name: 'Casey', initials: 'CA', state: 'done'},
-        {id: 'c', name: 'Jordan', initials: 'JO', state: 'done'},
+        {
+          id: 'a',
+          name: limit ? 'Krish' : 'Avery',
+          initials: limit ? 'KR' : 'AV',
+          state: 'done',
+        },
+        {
+          id: 'b',
+          name: limit ? 'Shay' : 'Casey',
+          initials: limit ? 'SH' : 'CA',
+          state: 'done',
+        },
+        ...(!limit
+          ? [{id: 'c', name: 'Jordan', initials: 'JO', state: 'done' as const}]
+          : []),
+        ...(many
+          ? [
+              {id: 'd', name: 'Morgan', initials: 'ML', state: 'done' as const},
+              {id: 'e', name: 'Sam', initials: 'SK', state: 'done' as const},
+            ]
+          : []),
       ],
     },
     tapIn,
     context: {
       tapIn,
       progress: unknown
-        ? undefined
+        ? {
+            viewer: {
+              ...progress,
+              streak: {count: null, unit, availability: 'recalculating'},
+            },
+            group: progress,
+          }
         : {
             viewer: progress,
             group: {

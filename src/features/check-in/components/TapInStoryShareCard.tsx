@@ -1,13 +1,10 @@
 import React from 'react';
 import {Flame} from 'lucide-react-native';
-import {Image, StyleSheet, View} from 'react-native';
+import {Image, Platform, StyleSheet, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, {Defs, Pattern, Rect} from 'react-native-svg';
 
-import {
-  CircleCategoryIcon,
-  getCircleCategoryVisual,
-} from '../../../design/components/CircleCategoryIcon';
+import {getCircleCategoryVisual} from '../../../design/components/CircleCategoryIcon';
 import {BrandMark} from '../../../design/components/BrandMark';
 import {HoystText} from '../../../design/components/HoystText';
 import {radius} from '../../../design/tokens/radius';
@@ -71,12 +68,10 @@ function TransparencyGrid() {
 function MemberCluster({
   members,
   memberCount,
-  textColor,
   onImageSettled,
 }: {
   members: TapInStoryShareData['members'];
   memberCount: number;
-  textColor: string;
   onImageSettled?: (uri: string) => void;
 }) {
   const remaining = Math.max(0, memberCount - members.length);
@@ -114,7 +109,7 @@ function MemberCluster({
         })}
         {remaining > 0 ? (
           <View style={styles.memberRemainder}>
-            <StoryText style={[styles.memberRemainderText, {color: textColor}]}>
+            <StoryText style={styles.memberRemainderText}>
               +{remaining}
             </StoryText>
           </View>
@@ -124,139 +119,28 @@ function MemberCluster({
   );
 }
 
-function StoryStreak({
-  label,
-  value,
-  textColor,
-  mutedColor,
-}: {
-  label: string;
-  value: string;
-  textColor: string;
-  mutedColor: string;
-}) {
+function StoryDivider({transparent}: {transparent: boolean}) {
   return (
-    <View style={styles.stat}>
-      <StoryText style={[styles.statLabel, {color: mutedColor}]}>
-        {label}
-      </StoryText>
-      <View style={styles.streakRow}>
-        <Flame
-          accessible={false}
-          color="#FF8A00"
-          fill="#FFB638"
-          size={17}
-          strokeWidth={1.8}
-        />
-        <StoryText
-          adjustsFontSizeToFit
-          minimumFontScale={0.8}
-          numberOfLines={1}
-          style={[styles.streakValue, {color: textColor}]}>
-          {value}
-        </StoryText>
-      </View>
-    </View>
+    <View
+      testID="tap-in-story-divider"
+      style={[
+        styles.statDivider,
+        transparent ? styles.transparentDivider : styles.neutralDivider,
+      ]}
+    />
   );
 }
 
-function StoryProgress({
-  story,
-  textColor,
-  mutedColor,
-  transparent,
-}: {
-  story: TapInStoryShareData;
-  textColor: string;
-  mutedColor: string;
-  transparent: boolean;
-}) {
-  const dividerStyle = transparent
-    ? styles.transparentDivider
-    : styles.neutralDivider;
-  return (
-    <View style={styles.progressBlock}>
-      <View style={styles.progressSection} testID="tap-in-story-your-progress">
-        <StoryText style={[styles.sectionLabel, {color: textColor}]}>
-          {story.personalProgress.label}
-        </StoryText>
-        <View style={styles.statsRow}>
-          <View style={styles.stat} testID="tap-in-story-this-tap-in">
-            <StoryText style={[styles.statLabel, {color: mutedColor}]}>
-              This Tap In
-            </StoryText>
-            <StoryText
-              numberOfLines={2}
-              style={[styles.statValue, {color: textColor}]}>
-              {story.result.quantityLabel ?? story.result.statusLabel}
-            </StoryText>
-            {story.result.quantityLabel ? (
-              <StoryText
-                numberOfLines={2}
-                style={[styles.statDetail, {color: mutedColor}]}>
-                {story.result.statusLabel}
-              </StoryText>
-            ) : null}
-          </View>
-          <View style={[styles.statDivider, dividerStyle]} />
-          <View style={styles.stat}>
-            <StoryText
-              numberOfLines={2}
-              style={[styles.statLabel, {color: mutedColor}]}>
-              {story.personalProgress.periodLabel}
-            </StoryText>
-            <StoryText
-              numberOfLines={2}
-              style={[styles.statValue, {color: textColor}]}>
-              {story.personalProgress.value}
-            </StoryText>
-            {story.personalProgress.unitLabel ? (
-              <StoryText style={[styles.statDetail, {color: mutedColor}]}>
-                {story.personalProgress.unitLabel}
-              </StoryText>
-            ) : null}
-          </View>
-          <View style={[styles.statDivider, dividerStyle]} />
-          <StoryStreak
-            label="Your streak"
-            value={story.personalProgress.streak}
-            textColor={textColor}
-            mutedColor={mutedColor}
-          />
-        </View>
-      </View>
-      {story.groupProgress ? (
-        <View
-          style={[styles.progressSection, styles.groupSection, dividerStyle]}
-          testID="tap-in-story-group-progress">
-          <StoryText style={[styles.sectionLabel, {color: textColor}]}>
-            {story.groupProgress.label}
-          </StoryText>
-          <View style={styles.statsRow}>
-            <View style={[styles.stat, styles.groupPeriod]}>
-              <StoryText
-                numberOfLines={2}
-                style={[styles.statLabel, {color: mutedColor}]}>
-                {story.groupProgress.periodLabel}
-              </StoryText>
-              <StoryText
-                numberOfLines={2}
-                style={[styles.groupValue, {color: textColor}]}>
-                {story.groupProgress.value}
-              </StoryText>
-            </View>
-            <View style={[styles.statDivider, dividerStyle]} />
-            <StoryStreak
-              label="Group streak"
-              value={story.groupProgress.streak}
-              textColor={textColor}
-              mutedColor={mutedColor}
-            />
-          </View>
-        </View>
-      ) : null}
-    </View>
+function balancedStoryTitle(title: string) {
+  if (title.length > 40 || title.split(/\s+/).length < 4) {
+    return title;
+  }
+  const midpoint = title.length / 2;
+  const breaks = [...title.matchAll(/\s+/g)].map(match => match.index!);
+  const split = breaks.reduce((closest, index) =>
+    Math.abs(index - midpoint) < Math.abs(closest - midpoint) ? index : closest,
   );
+  return `${title.slice(0, split)}\n${title.slice(split).trimStart()}`;
 }
 
 function StoryContent({
@@ -269,7 +153,7 @@ function StoryContent({
   onImageSettled?: (uri: string) => void;
 }) {
   const textColor = transparent ? '#FFFFFF' : '#070B1A';
-  const mutedColor = transparent ? 'rgba(255,255,255,0.86)' : '#4D5873';
+  const streak = story.personalProgress.streakLabel;
   return (
     <View
       style={[
@@ -277,69 +161,67 @@ function StoryContent({
         transparent ? styles.transparentContent : undefined,
       ]}>
       <View style={styles.contentGroup} testID="tap-in-story-content-group">
-        <View style={styles.identityStack}>
+        <View style={styles.headerRow} testID="tap-in-story-header-row">
           <StoryText
-            style={[styles.header, {color: mutedColor}]}
+            style={[styles.header, {color: textColor}]}
             testID="tap-in-story-header">
-            {story.headerLabel.replace(' MY ', ' MY\n')}
+            {story.headerLabel.replace('my ', 'my\n')}
           </StoryText>
-          <View style={styles.titleGroup} testID="tap-in-story-title-group">
-            <View style={styles.identityRow}>
-              <StoryText
-                numberOfLines={2}
-                style={[styles.circleTitle, {color: textColor}]}
-                testID="tap-in-story-title">
-                {story.circleTitle}
-              </StoryText>
-              <CircleCategoryIcon
-                category={story.category}
-                appearance={story.appearance}
-                size={26}
-                showBackplate={false}
-              />
-            </View>
-            <StoryText
-              numberOfLines={2}
-              style={[styles.commitment, {color: mutedColor}]}>
-              {story.commitment}
-            </StoryText>
-          </View>
-        </View>
-        <StoryProgress
-          story={story}
-          textColor={textColor}
-          mutedColor={mutedColor}
-          transparent={transparent}
-        />
-        <View style={styles.footer}>
           {story.circleMode !== 'personal' && story.memberCount > 0 ? (
             <MemberCluster
               members={story.members}
               memberCount={story.memberCount}
-              textColor={textColor}
               onImageSettled={onImageSettled}
             />
           ) : null}
-          <View
-            style={[
-              styles.ctaPill,
-              transparent ? styles.transparentCta : undefined,
-            ]}
-            testID="tap-in-story-cta">
-            <StoryText style={[styles.ctaText, {color: textColor}]}>
-              {story.circleMode === 'personal'
-                ? 'Tapped in on '
-                : story.hasInviteUrl
-                ? 'Join this Circle on '
-                : 'Tap in with '}
-              <BrandMark
-                isDark={transparent}
-                kind="logo"
-                style={styles.ctaWordmark}
-              />
-            </StoryText>
-          </View>
         </View>
+        <StoryText
+          numberOfLines={3}
+          style={[styles.circleTitle, {color: textColor}]}
+          testID="tap-in-story-title">
+          {balancedStoryTitle(story.circleTitle)}
+        </StoryText>
+        <View style={styles.statsRow} testID="tap-in-story-result-row">
+          {story.result.quantityLabel ? (
+            <>
+              <StoryText
+                numberOfLines={2}
+                style={[styles.statText, styles.quantity, {color: textColor}]}
+                testID="tap-in-story-quantity">
+                {story.result.quantityLabel}
+              </StoryText>
+              <StoryDivider transparent={transparent} />
+            </>
+          ) : null}
+          <StoryText
+            style={[styles.statText, {color: textColor}]}
+            testID="tap-in-story-status">
+            {story.result.statusLabel}
+          </StoryText>
+          {streak ? (
+            <>
+              <StoryDivider transparent={transparent} />
+              <View style={styles.streakRow} testID="tap-in-story-streak">
+                <Flame
+                  accessible={false}
+                  color="#FF8A00"
+                  fill="#FFB638"
+                  size={15}
+                  strokeWidth={1.8}
+                />
+                <StoryText style={[styles.statText, {color: textColor}]}>
+                  {streak}
+                </StoryText>
+              </View>
+            </>
+          ) : null}
+        </View>
+        <BrandMark
+          isDark={transparent}
+          kind="logo"
+          style={styles.wordmark}
+          testID="tap-in-story-wordmark"
+        />
       </View>
     </View>
   );
@@ -461,36 +343,30 @@ const styles = StyleSheet.create({
     width: tapInStoryShareCardSize.width,
     overflow: 'hidden',
   },
-  header: {fontSize: 10, fontWeight: '600', letterSpacing: 0.2, lineHeight: 14},
-  circleTitle: {fontSize: 20, fontWeight: '700', lineHeight: 24, flex: 1},
-  commitment: {fontSize: 12, lineHeight: 16},
-  ctaPill: {
-    alignSelf: 'flex-start',
-    borderColor: 'rgba(7,11,26,0.28)',
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+  headerRow: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  header: {fontSize: 10.5, fontWeight: '400', lineHeight: 14},
+  circleTitle: {
+    fontFamily: Platform.OS === 'ios' ? 'HelveticaNeue-BoldItalic' : 'System',
+    fontSize: 21,
+    fontWeight: '700',
+    fontStyle: 'italic',
+    lineHeight: 24,
+    textAlign: 'left',
   },
-  ctaText: {fontSize: 11, fontWeight: '600', lineHeight: 18},
-  ctaWordmark: {height: 14, transform: [{translateY: 5.5}], width: 35},
-  contentGroup: {gap: 14},
-  identityStack: {gap: 8},
-  identityRow: {flexDirection: 'row', alignItems: 'center', gap: 8},
-  titleGroup: {gap: 5},
+  contentGroup: {gap: 23},
   memberAvatar: {
     alignItems: 'center',
     backgroundColor: '#F1F1EE',
     borderColor: '#FFFFFF',
     borderRadius: radius.pill,
-    borderWidth: 1.5,
-    height: 26,
+    borderWidth: 1,
+    height: 24,
     justifyContent: 'center',
     overflow: 'hidden',
-    width: 26,
+    width: 24,
   },
   memberAvatarImage: {height: '100%', resizeMode: 'cover', width: '100%'},
-  memberAvatarOverlap: {marginLeft: -9},
+  memberAvatarOverlap: {marginLeft: -6},
   memberAvatars: {alignItems: 'center', flexDirection: 'row'},
   memberCluster: {alignItems: 'center', flexDirection: 'row'},
   memberInitials: {
@@ -501,51 +377,38 @@ const styles = StyleSheet.create({
   },
   memberRemainder: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.56)',
+    backgroundColor: '#F1F1EE',
     borderColor: '#FFFFFF',
     borderRadius: radius.pill,
-    borderWidth: 1.5,
-    height: 26,
+    borderWidth: 1,
+    height: 24,
     justifyContent: 'center',
-    marginLeft: -9,
-    width: 26,
+    marginLeft: -6,
+    width: 24,
   },
-  memberRemainderText: {fontSize: 9, fontWeight: '700', lineHeight: 12},
+  memberRemainderText: {
+    fontSize: 8,
+    fontWeight: '700',
+    lineHeight: 12,
+    color: '#26324B',
+  },
   neutralCard: {backgroundColor: '#FAFAF7'},
   photoCard: {backgroundColor: '#101218'},
-  stat: {flex: 1, gap: 4},
-  statLabel: {fontSize: 10, lineHeight: 13},
-  sectionLabel: {fontSize: 11, fontWeight: '700', lineHeight: 15},
-  statValue: {fontSize: 15, fontWeight: '700', lineHeight: 20},
-  statDetail: {fontSize: 10, lineHeight: 13},
-  groupValue: {fontSize: 13, fontWeight: '700', lineHeight: 18},
-  streakValue: {fontSize: 14, fontWeight: '700', lineHeight: 20, flexShrink: 1},
-  streakRow: {flexDirection: 'row', alignItems: 'center', gap: 4},
-  statsRow: {flexDirection: 'row', gap: 10, alignItems: 'stretch'},
-  progressBlock: {gap: 10},
-  progressSection: {gap: 8},
-  groupSection: {borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12},
-  groupPeriod: {flex: 2.25},
-  statDivider: {
-    width: StyleSheet.hairlineWidth,
-    borderLeftWidth: StyleSheet.hairlineWidth,
-  },
-  transparentDivider: {borderColor: 'rgba(255,255,255,0.35)'},
-  neutralDivider: {borderColor: 'rgba(7,11,26,0.2)'},
+  statText: {fontSize: 11, fontWeight: '400', lineHeight: 16},
+  quantity: {flexShrink: 1},
+  streakRow: {flexDirection: 'row', alignItems: 'center', gap: 3},
+  statsRow: {flexDirection: 'row', gap: 7, alignItems: 'center'},
+  statDivider: {width: StyleSheet.hairlineWidth, height: 10},
+  transparentDivider: {backgroundColor: 'rgba(255,255,255,0.16)'},
+  neutralDivider: {backgroundColor: 'rgba(7,11,26,0.12)'},
   storyContent: {
     flex: 1,
     justifyContent: 'flex-end',
-    paddingHorizontal: 28,
-    paddingTop: 28,
-    paddingBottom: 40,
+    paddingHorizontal: 36,
+    paddingTop: 36,
+    paddingBottom: 36,
   },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginTop: 6,
-  },
+  wordmark: {width: 64, height: 27, marginLeft: -2},
   transparentCard: {backgroundColor: 'transparent'},
   transparentContent: {
     shadowColor: '#000000',
@@ -553,5 +416,4 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.54,
     shadowRadius: 3,
   },
-  transparentCta: {borderColor: 'rgba(255,255,255,0.64)'},
 });
