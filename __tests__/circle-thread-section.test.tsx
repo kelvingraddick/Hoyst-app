@@ -11,6 +11,7 @@ import renderer, {act, type ReactTestInstance} from 'react-test-renderer';
 import {ArrowRight, Camera, Heart} from 'lucide-react-native';
 
 import {DesignSystemProvider} from '../src/design/system';
+import {SafetyContext} from '../src/features/safety/SafetyContext';
 import {CircleThreadSection} from '../src/features/circles/components/CircleThreadSection';
 import type {CircleThreadItem} from '../src/types/models';
 
@@ -147,7 +148,7 @@ function threadItems(): CircleThreadItem[] {
 
 type SectionProps = React.ComponentProps<typeof CircleThreadSection>;
 
-function renderSection(overrides: Partial<SectionProps> = {}) {
+function renderSection(overrides: Partial<SectionProps> = {}, safety: React.ContextType<typeof SafetyContext> = {people: [], blockedIds: new Set(), loading: false, error: false}) {
   let props: SectionProps = {
     circleId: 'circle-1',
     isArchived: false,
@@ -168,18 +169,19 @@ function renderSection(overrides: Partial<SectionProps> = {}) {
   act(() => {
     tree = renderer.create(
       <DesignSystemProvider scheme="light">
-        <CircleThreadSection {...props} />
+        <SafetyContext.Provider value={safety}><CircleThreadSection {...props} /></SafetyContext.Provider>
       </DesignSystemProvider>,
     );
   });
 
   return {
-    rerender(nextProps: Partial<SectionProps>) {
+    rerender(nextProps: Partial<SectionProps>, nextSafety = safety) {
       props = {...props, ...nextProps};
+      safety = nextSafety;
       act(() => {
         tree?.update(
           <DesignSystemProvider scheme="light">
-            <CircleThreadSection {...props} />
+            <SafetyContext.Provider value={safety}><CircleThreadSection {...props} /></SafetyContext.Provider>
           </DesignSystemProvider>,
         );
       });
@@ -209,7 +211,7 @@ function findTextNode(tree: renderer.ReactTestRenderer, text: string) {
 function likeButton(tree: renderer.ReactTestRenderer, itemId: string) {
   return tree.root
     .findByProps({testID: `circle-thread-activity-like-row-${itemId}`})
-    .findByType(Pressable);
+    .findAllByType(Pressable).find(node => /^(Like|Unlike) /.test(node.props.accessibilityLabel ?? ''))!;
 }
 
 function deferredLike() {
@@ -1039,6 +1041,24 @@ describe('CircleThreadSection', () => {
     expect(archivedLikeButton.props.disabled).toBe(true);
     expect(archivedLikeButton.props.onPress).toBeUndefined();
     expect(mockToggleCircleThreadItemLike).not.toHaveBeenCalled();
+  });
+
+  it('immediately hides blocked feed posts and restores them after unblocking', () => {
+    const {tree, rerender} = renderSection();
+    expect(outputOf(tree)).toContain("who's still up 👀");
+    rerender({}, {people: [], blockedIds: new Set(['user-3']), loading: false, error: false});
+    expect(outputOf(tree)).not.toContain("who's still up 👀");
+    expect(outputOf(tree)).toContain("Let's gooo 🔥 proud of everyone");
+    rerender({}, {people: [], blockedIds: new Set(), loading: false, error: false});
+    expect(outputOf(tree)).toContain("who's still up 👀");
+  });
+
+  it('withholds feed content while safety preferences load or fail', () => {
+    const {tree, rerender} = renderSection({}, {people: [], blockedIds: new Set(), loading: true, error: false});
+    expect(outputOf(tree)).not.toContain("who's still up 👀");
+    rerender({}, {people: [], blockedIds: new Set(), loading: false, error: true});
+    expect(outputOf(tree)).not.toContain("who's still up 👀");
+    expect(outputOf(tree)).toContain('Could not load your safety preferences');
   });
 
   it('shows a compact load error when the thread fails to load', () => {

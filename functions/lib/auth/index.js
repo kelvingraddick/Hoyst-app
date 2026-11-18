@@ -198,7 +198,22 @@ async function cleanNonOwnedCircleHistory(uid, circleIds) {
         await Promise.all([
             (0, momentum_1.removeMemberFromAllCircleOpportunities)({ circleId, uid }),
             deleteCircleFeedItemsForUser(circleId, uid),
+            deleteStoragePrefix(`circles/${circleId}/messages/${uid}/`),
+            removeCircleReactionsForUser(circleId, uid),
         ]);
+    }
+}
+async function removeCircleReactionsForUser(circleId, uid) {
+    const items = await firebase_1.db.collection('circles').doc(circleId).collection('feedItems')
+        .where(new firestore_1.FieldPath('likedBy', uid), '==', true).get();
+    for (const item of items.docs) {
+        await firebase_1.db.runTransaction(async (transaction) => {
+            const current = await transaction.get(item.ref);
+            const data = current.data();
+            if (!data?.likedBy?.[uid])
+                return;
+            transaction.update(item.ref, new firestore_1.FieldPath('likedBy', uid), firestore_1.FieldValue.delete(), 'likeCount', Math.max(0, Number(data.likeCount ?? 0) - 1));
+        });
     }
 }
 async function deleteNonOwnedMemberships(uid, ownedCircleIds) {

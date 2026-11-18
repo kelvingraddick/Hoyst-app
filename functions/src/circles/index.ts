@@ -52,6 +52,7 @@ import {
   requiresMatchingCircleInvite,
 } from '../shared/invite-code';
 import {createCircleThreadActivity, getCircleThreadNudgeText} from '../thread';
+import {filterUnblockedTargets} from '../safety';
 import {
   materializeCurrentCircleOpportunities,
   neutralizeCircleOpportunitiesForArchive,
@@ -1432,7 +1433,7 @@ export const nudgeCircleMembers = onCall(
         }
       });
     });
-    const targetUids = getNudgeTargetUids({
+    const targetUids = await filterUnblockedTargets(uid, getNudgeTargetUids({
       coveredCounts,
       members: activeMemberSnapshots.docs.map(snapshot => ({
         data: snapshot.data(),
@@ -1442,7 +1443,7 @@ export const nudgeCircleMembers = onCall(
       targetUid: input.targetUid,
       todayCoveredUids,
       viewerUid: uid,
-    });
+    }));
     const targetMembersByUid = new Map(
       activeMemberSnapshots.docs.map(snapshot => {
         const data = snapshot.data();

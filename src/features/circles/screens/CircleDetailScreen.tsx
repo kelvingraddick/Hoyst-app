@@ -110,6 +110,8 @@ import type {
   ProgressDayState,
 } from '../../../types/models';
 import type {RootStackParamList} from '../../../navigation/types';
+import {SafetyActions} from '../../safety/SafetyActions';
+import {useSafety} from '../../safety/SafetyContext';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CircleDetail'>;
 type HeroPillTone =
@@ -1008,6 +1010,7 @@ function CircleDetailScreenContent({
   const profile = useUserProfileStore(state => state.profile);
   const status = useSessionStore(state => state.status);
   const user = useSessionStore(state => state.user);
+  const safety = useSafety();
   const requireAccount = useProtectedAction(navigation);
   const timezone = profile?.timezone ?? 'UTC';
   const canLoadMemberCircle =
@@ -1043,6 +1046,7 @@ function CircleDetailScreenContent({
       ...baseDetail,
       members: baseDetail.members.map(member => ({
         ...member,
+        ...(safety.blockedIds.has(member.id) ? {name: 'Blocked member', initials: '?', avatarUrl: undefined, avatarImage: undefined} : {}),
         firstTapInPending: isFirstTapInPending(member, baseDetail),
       })),
       groupStreak:
@@ -1060,6 +1064,7 @@ function CircleDetailScreenContent({
     publicCircle,
     publicKey,
     route.params.circleId,
+    safety.blockedIds,
   ]);
   const canShowThread = Boolean(
     canLoadMemberCircle &&
@@ -1707,6 +1712,7 @@ function CircleDetailScreenContent({
           selectedMember.cycleGoalMet !== true &&
           !selectedMember.todayStatus &&
           selectedMember.id !== user?.uid
+          && !safety.blockedIds.has(selectedMember.id)
         ? {
             accessibilityLabel: nudgingMemberIds.has(selectedMember.id)
               ? `Nudging ${selectedMember.name}`
@@ -1799,6 +1805,7 @@ function CircleDetailScreenContent({
             </GlassPanel>
           ) : null}
 
+          {!isPersonal && detail.viewerRole !== 'owner' ? <SafetyActions target={{type: 'circle', circleId: detail.id}} viewerUid={user?.uid} label="Report this Circle" onSignIn={() => navigation.navigate('Auth', {screen: 'SignIn', params: {entryPoint: 'profile'}})} /> : null}
           <CircleJoinRequestPrompt
             requests={pendingJoinRequests}
             onPress={() => setJoinReview({})}
@@ -1816,6 +1823,7 @@ function CircleDetailScreenContent({
               <>
                 <CircleMemberStrip
                   action={selectedMemberAction}
+                  safetyAction={selectedMember ? <SafetyActions target={{type: 'user', uid: selectedMember.id}} targetUid={selectedMember.id} viewerUid={user?.uid} name={selectedMember.name} onSignIn={() => navigation.navigate('Auth', {screen: 'SignIn', params: {entryPoint: 'profile'}})} /> : undefined}
                   belowStripAction={memberBelowStripAction}
                   commitmentCadence={detail.commitmentCadence}
                   inviteAction={

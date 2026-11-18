@@ -61,6 +61,7 @@ export type RootStackParamList = {
   ProfileMilestones: undefined;
   Settings: undefined;
   AccountSettings: undefined;
+  BlockedPeople: undefined;
   NotificationSettings: undefined;
   AppearanceSettings: undefined;
   AboutHoyst: undefined;

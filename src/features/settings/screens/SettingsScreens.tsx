@@ -224,6 +224,7 @@ function SettingsContent({navigation}: Props<'Settings'>) {
             onPress={() => navigation.navigate('AccountSettings')}
             testID="settings-account"
           />
+          <DSListRow title="Blocked people" subtitle="Manage who you have blocked" leading={<ProfileIcon icon={Shield} />} onPress={() => navigation.navigate('BlockedPeople')} testID="settings-blocked-people" />
         </Group>
       ) : null}
       <Group title="Help & about">

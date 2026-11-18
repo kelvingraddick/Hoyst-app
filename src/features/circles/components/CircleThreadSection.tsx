@@ -41,6 +41,8 @@ import {
   uploadCircleThreadImage,
 } from '../services/circle-thread-service';
 import {buildCircleThreadDaySections} from '../services/circle-thread-date';
+import {SafetyActions} from '../../safety/SafetyActions';
+import {useSafety} from '../../safety/SafetyContext';
 
 type CircleThreadSectionProps = {
   circleId: string;
@@ -166,6 +168,7 @@ function ShareTapInButton({onPress}: {onPress: () => void}) {
 }
 
 function ThreadRow({
+  circleId,
   item,
   likePending,
   onLike,
@@ -173,6 +176,7 @@ function ThreadRow({
   onShareTapIn,
   viewerUid,
 }: {
+  circleId: string;
   item: CircleThreadItem;
   likePending?: boolean;
   onLike: (item: CircleThreadItem) => void;
@@ -186,7 +190,7 @@ function ThreadRow({
   const canShare = Boolean(
     onShareTapIn && canShareTapInActivity(item, viewerUid),
   );
-  const showActions = !isLikeDisabled || item.likeCount > 0 || canShare;
+  const showActions = !isLikeDisabled || item.likeCount > 0 || canShare || Boolean(viewerUid && item.actor.uid && !isViewer);
   const displayName = isViewer ? 'You' : item.actor.name;
   const actorPrefix = `${item.actor.name} `;
   const itemText = item.text ?? '';
@@ -266,6 +270,7 @@ function ThreadRow({
           {canShare ? (
             <ShareTapInButton onPress={() => onShareTapIn?.(item)} />
           ) : null}
+          {!isViewer && item.actor.uid ? <SafetyActions target={{type: 'content', circleId, itemId: item.id}} targetUid={item.actor.uid} viewerUid={viewerUid} name={item.actor.name} /> : null}
         </View>
       ) : null}
     </View>
@@ -273,6 +278,7 @@ function ThreadRow({
 }
 
 function ThreadItem({
+  circleId,
   item,
   likePending,
   onLike,
@@ -280,6 +286,7 @@ function ThreadItem({
   onShareTapIn,
   viewerUid,
 }: {
+  circleId: string;
   item: CircleThreadItem;
   likePending?: boolean;
   onLike: (item: CircleThreadItem) => void;
@@ -289,6 +296,7 @@ function ThreadItem({
 }) {
   return (
     <ThreadRow
+      circleId={circleId}
       item={item}
       likePending={likePending}
       onLike={onLike}
@@ -348,6 +356,7 @@ export function CircleThreadSection({
   viewer,
   viewerUid,
 }: CircleThreadSectionProps): React.JSX.Element {
+  const safety = useSafety();
   const theme = useHoystTheme();
   const systemTheme = useSystemTheme();
   const [items, setItems] = useState<CircleThreadItem[]>([]);
@@ -379,14 +388,14 @@ export function CircleThreadSection({
   };
   const displayedItems = useMemo(
     () =>
-      items.map(item => {
+      (safety.loading || safety.error ? [] : items).filter(item => !safety.blockedIds.has(item.actor.uid ?? '') && !safety.blockedIds.has(item.targetActor?.uid ?? '')).map(item => {
         const override = likeOverrides[item.id];
         return displayLike(
           item,
           override?.scope === likeScope ? override : undefined,
         );
       }),
-    [items, likeOverrides, likeScope],
+    [items, likeOverrides, likeScope, safety],
   );
   const daySections = useMemo(
     () => buildCircleThreadDaySections({items: displayedItems, timezone}),
@@ -834,14 +843,16 @@ export function CircleThreadSection({
               </Pressable>
             </View>
           </View>
-        ) : isInitialLoading ? (
+        ) : safety.error ? (
+          <HoystText tone="muted">Could not load your safety preferences. Reopen this screen after checking your connection.</HoystText>
+        ) : isInitialLoading || safety.loading ? (
           <View style={styles.loadingRow} testID="circle-thread-loading">
             <ActivityIndicator color={theme.accentTertiaryForeground} />
             <HoystText tone="muted" variant="caption">
               Loading Circle Feed...
             </HoystText>
           </View>
-        ) : items.length > 0 ? (
+        ) : displayedItems.length > 0 ? (
           daySections.map(section => (
             <View key={section.dateKey} style={styles.daySection}>
               <View style={styles.dayMarkerRow}>
@@ -866,6 +877,7 @@ export function CircleThreadSection({
               </View>
               {section.items.map(item => (
                 <ThreadItem
+                  circleId={circleId}
                   item={item}
                   key={item.id}
                   likePending={

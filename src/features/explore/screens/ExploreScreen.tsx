@@ -51,6 +51,7 @@ import {
 } from '../../../design/system';
 import {useSettingsStore} from '../../../store/settings-store';
 import {ExploreSearchingHoy} from '../components/ExploreSearchingHoy';
+import {useSafety} from '../../safety/SafetyContext';
 import type {
   AppTabsParamList,
   RootStackParamList,
@@ -73,6 +74,7 @@ function CircleResult({
   circle: DiscoverableCircle;
   onDetails: () => void;
 }) {
+  const safety = useSafety();
   const theme = useSystemTheme();
   const tone = getCircleCategoryVisual(circle.category, circle.appearance).tone;
   const colors = getCommitmentCardColors(
@@ -80,7 +82,7 @@ function CircleResult({
     circle.appearance,
     theme.isDark,
   );
-  const activity = circle.latestPublicTapIn;
+  const activity = safety.loading || safety.error || safety.blockedIds.has(circle.latestPublicTapIn?.uid ?? '') ? undefined : circle.latestPublicTapIn;
   const timestamp = activity ? formatPublicTapInTime(activity.occurredAt) : '';
   const avatarSource = React.useMemo(
     () => (activity?.avatarUrl ? {uri: activity.avatarUrl} : undefined),

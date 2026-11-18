@@ -10,6 +10,7 @@ import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {z} from 'zod';
 
 import {db} from '../firebase';
+import {hasUserBlock} from '../safety';
 import {
   getCircleLifecycleStatus,
   isCircleSlotAfterResumeBoundary,
@@ -1654,6 +1655,9 @@ export async function createInboxEvent({
   const eventId = sanitizeEventId(
     dedupeKey ?? `${type}_${circleId ?? 'general'}_${Date.now()}`,
   );
+  if (actor?.uid && await hasUserBlock(uid, actor.uid)) {
+    return {created: false, eventId, pushStatus: 'skipped'};
+  }
   const eventRef = db
     .collection('userPrivate')
     .doc(uid)

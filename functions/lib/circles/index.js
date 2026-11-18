@@ -17,6 +17,7 @@ const circle_mode_1 = require("../shared/circle-mode");
 const circle_lifecycle_1 = require("../shared/circle-lifecycle");
 const invite_code_1 = require("../shared/invite-code");
 const thread_1 = require("../thread");
+const safety_1 = require("../safety");
 const momentum_1 = require("../momentum");
 const leave_plan_1 = require("./leave-plan");
 const nudge_targets_1 = require("./nudge-targets");
@@ -1074,7 +1075,7 @@ exports.nudgeCircleMembers = (0, https_1.onCall)({ secrets: [notifications_1.one
             }
         });
     });
-    const targetUids = (0, nudge_targets_1.getNudgeTargetUids)({
+    const targetUids = await (0, safety_1.filterUnblockedTargets)(uid, (0, nudge_targets_1.getNudgeTargetUids)({
         coveredCounts,
         members: activeMemberSnapshots.docs.map(snapshot => ({
             data: snapshot.data(),
@@ -1084,7 +1085,7 @@ exports.nudgeCircleMembers = (0, https_1.onCall)({ secrets: [notifications_1.one
         targetUid: input.targetUid,
         todayCoveredUids,
         viewerUid: uid,
-    });
+    }));
     const targetMembersByUid = new Map(activeMemberSnapshots.docs.map(snapshot => {
         const data = snapshot.data();
         const memberUid = asOptionalString(data.uid) ?? snapshot.id;

@@ -31,6 +31,7 @@ export type CircleMemberStripAction = {
 
 type CircleMemberStripProps = {
   action?: CircleMemberStripAction;
+  safetyAction?: ReactNode;
   belowStripAction?: ReactNode;
   commitmentCadence?: CommitmentPace;
   inviteAction?: MemberInviteAction;
@@ -364,11 +365,13 @@ function InviteStripItem({inviteAction}: {inviteAction: MemberInviteAction}) {
 
 function SelectedMemberAction({
   action,
+  safetyAction,
   commitmentCadence,
   member,
   viewerUid,
 }: {
   action?: CircleMemberStripAction;
+  safetyAction?: ReactNode;
   commitmentCadence?: CommitmentPace;
   member: CircleMemberStatus;
   viewerUid?: string;
@@ -441,12 +444,14 @@ function SelectedMemberAction({
           </HoystText>
         </Pressable>
       ) : null}
+      {safetyAction}
     </View>
   );
 }
 
 export function CircleMemberStrip({
   action,
+  safetyAction,
   belowStripAction,
   commitmentCadence,
   inviteAction,
@@ -530,6 +535,7 @@ export function CircleMemberStrip({
       {selectedMember ? (
         <SelectedMemberAction
           action={action}
+          safetyAction={safetyAction}
           commitmentCadence={commitmentCadence}
           member={selectedMember}
           viewerUid={viewerUid}

@@ -89,6 +89,7 @@ export {getProgressMonth, getProgressDayActivity} from './progress/history';
 
 export {acceptLegalTerms} from './auth/legal';
 export {refreshPublicProfile} from './profile/public';
+export {setUserBlocked, submitSafetyReport} from './safety';
 
 export {expireHomeGreetingData} from './auth/greeting-data';
 

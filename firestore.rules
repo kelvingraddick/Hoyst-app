@@ -59,6 +59,11 @@ service cloud.firestore {
       allow read: if isSelf(uid);
       allow create, update, delete: if false;
 
+      match /blocks/{blockedUid} {
+        allow read: if isSelf(uid);
+        allow write: if false;
+      }
+
       match /inbox/{eventId} {
         allow read: if isSelf(uid);
         allow update: if isSelf(uid) && marksReadAtOnly();

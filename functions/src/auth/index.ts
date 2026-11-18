@@ -5,6 +5,7 @@ import {
 } from '../shared/commitment-appearance';
 import {getAuth} from 'firebase-admin/auth';
 import {
+  FieldPath,
   FieldValue,
   type DocumentData,
   type DocumentReference,
@@ -254,7 +255,25 @@ async function cleanNonOwnedCircleHistory(uid: string, circleIds: Set<string>) {
     await Promise.all([
       removeMemberFromAllCircleOpportunities({circleId, uid}),
       deleteCircleFeedItemsForUser(circleId, uid),
+      deleteStoragePrefix(`circles/${circleId}/messages/${uid}/`),
+      removeCircleReactionsForUser(circleId, uid),
     ]);
+  }
+}
+
+async function removeCircleReactionsForUser(circleId: string, uid: string) {
+  const items = await db.collection('circles').doc(circleId).collection('feedItems')
+    .where(new FieldPath('likedBy', uid), '==', true).get();
+  for (const item of items.docs) {
+    await db.runTransaction(async transaction => {
+      const current = await transaction.get(item.ref);
+      const data = current.data();
+      if (!data?.likedBy?.[uid]) return;
+      transaction.update(item.ref,
+        new FieldPath('likedBy', uid), FieldValue.delete(),
+        'likeCount', Math.max(0, Number(data.likeCount ?? 0) - 1),
+      );
+    });
   }
 }
 

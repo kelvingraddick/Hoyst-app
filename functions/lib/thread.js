@@ -12,6 +12,7 @@ const zod_1 = require("zod");
 const firebase_1 = require("./firebase");
 const circle_lifecycle_1 = require("./shared/circle-lifecycle");
 const circle_mode_1 = require("./shared/circle-mode");
+const safety_1 = require("./safety");
 const sendCircleThreadMessageSchema = zod_1.z.object({
     circleId: zod_1.z.string().trim().min(1),
     mediaImageUrl: zod_1.z.string().trim().max(2048).optional(),
@@ -184,6 +185,9 @@ exports.toggleCircleThreadItemLike = (0, https_1.onCall)(async (request) => {
         }
         const item = itemSnapshot.data() ?? {};
         const actor = item.actor;
+        if (typeof actor?.uid === 'string' && await (0, safety_1.hasUserBlock)(uid, actor.uid)) {
+            throw new https_1.HttpsError('permission-denied', 'You cannot react to this account.');
+        }
         if (item.readOnly === true) {
             throw new https_1.HttpsError('failed-precondition', 'Historical activity is read-only.');
         }

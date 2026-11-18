@@ -30,6 +30,7 @@ import {
   subscribeToInboxEvents,
 } from '../../settings/services/notification-settings-service';
 
+import {useSafety} from '../../safety/SafetyContext';
 type Props = NativeStackScreenProps<RootStackParamList, 'Inbox'>;
 type InboxVisual = {
   messageTone: InboxIconTone;
@@ -200,6 +201,8 @@ function InboxScreenContent({navigation}: Props): React.JSX.Element {
   const user = useSessionStore(state => state.user);
   const status = useSessionStore(state => state.status);
   const [events, setEvents] = useState<InboxEvent[]>([]);
+  const safety = useSafety();
+  const visibleEvents = safety.loading || safety.error ? [] : events.filter(event => !safety.blockedIds.has(event.actor?.uid ?? ''));
   const [hasInboxError, setHasInboxError] = useState(false);
   const [currentVisitUnreadIds, setCurrentVisitUnreadIds] = useState<
     ReadonlySet<string>
@@ -378,7 +381,7 @@ function InboxScreenContent({navigation}: Props): React.JSX.Element {
         </DSText>
         <View style={styles.headerSide} />
       </View>
-      {hasInboxError && events.length === 0 ? (
+      {(hasInboxError || safety.error) && visibleEvents.length === 0 ? (
         <DSSurface kind="quiet">
           <View style={styles.emptyState}>
             <DSText variant="title">Could not load Inbox</DSText>
@@ -388,9 +391,9 @@ function InboxScreenContent({navigation}: Props): React.JSX.Element {
             </DSText>
           </View>
         </DSSurface>
-      ) : events.length > 0 ? (
+      ) : visibleEvents.length > 0 ? (
         <View style={styles.notificationList} testID="inbox-notification-list">
-          {events.map(event => (
+          {visibleEvents.map(event => (
             <InboxEventRow
               event={event}
               isUnread={currentVisitUnreadIds.has(event.id)}

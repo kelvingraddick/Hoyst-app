@@ -41,6 +41,8 @@ import {
 } from './tap-in-sheet-options';
 
 import {LegalAcceptanceProvider} from '../features/legal/LegalAcceptanceProvider';
+import {SafetyProvider} from '../features/safety/SafetyProvider';
+import {BlockedPeopleScreen} from '../features/safety/BlockedPeopleScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -63,7 +65,7 @@ export function RootNavigator(): React.JSX.Element {
   const canRegisterAccountRoutes = shouldRegisterAccountRoutes({mode, status});
 
   return (
-    <LegalAcceptanceProvider>
+    <SafetyProvider><LegalAcceptanceProvider>
       <Stack.Navigator key={mode}>
         {mode === 'loading' ? (
           <Stack.Screen
@@ -125,6 +127,7 @@ export function RootNavigator(): React.JSX.Element {
               name="AccountSettings"
               options={{headerShown: false}}
             />
+            <Stack.Screen name="BlockedPeople" component={BlockedPeopleScreen} options={{headerShown: false}} />
             <Stack.Screen
               component={NotificationSettingsScreen}
               name="NotificationSettings"
@@ -256,6 +259,6 @@ export function RootNavigator(): React.JSX.Element {
           }}
         />
       </Stack.Navigator>
-    </LegalAcceptanceProvider>
+    </LegalAcceptanceProvider></SafetyProvider>
   );
 }

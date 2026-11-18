@@ -49,6 +49,7 @@ const params_1 = require("firebase-functions/params");
 const scheduler_1 = require("firebase-functions/v2/scheduler");
 const zod_1 = require("zod");
 const firebase_1 = require("../firebase");
+const safety_1 = require("../safety");
 const circle_lifecycle_1 = require("../shared/circle-lifecycle");
 const commitments_1 = require("../shared/commitments");
 const schedule_1 = require("../momentum/schedule");
@@ -940,6 +941,9 @@ async function recordRoutineNotificationDelivery({ now = new Date(), type, uid, 
 }
 async function createInboxEvent({ actor, body, circleId, copyVariant, dailyDeliveryDateKey, dailyDeliveryStateKey, dedupeKey, deeplink, deliveryPriority = 'immediate', feedCategory, mediaImageUrl, preferenceKey, pushData, routineDelivery = false, routineNow = new Date(), routineTimezone = 'UTC', sourceKey, sourceRevision, title, type, uid, }) {
     const eventId = sanitizeEventId(dedupeKey ?? `${type}_${circleId ?? 'general'}_${Date.now()}`);
+    if (actor?.uid && await (0, safety_1.hasUserBlock)(uid, actor.uid)) {
+        return { created: false, eventId, pushStatus: 'skipped' };
+    }
     const eventRef = firebase_1.db
         .collection('userPrivate')
         .doc(uid)

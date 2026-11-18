@@ -6,6 +6,7 @@ import {z} from 'zod';
 import {db} from './firebase';
 import {ensureActiveCircle} from './shared/circle-lifecycle';
 import {ensureGroupCircle} from './shared/circle-mode';
+import {hasUserBlock} from './safety';
 
 type ThreadActor = {
   avatarUrl?: string | null;
@@ -265,6 +266,10 @@ export const toggleCircleThreadItemLike = onCall(async request => {
 
     const item = itemSnapshot.data() ?? {};
     const actor = item.actor as DocumentData | undefined;
+
+    if (typeof actor?.uid === 'string' && await hasUserBlock(uid, actor.uid)) {
+      throw new HttpsError('permission-denied', 'You cannot react to this account.');
+    }
 
     if (item.readOnly === true) {
       throw new HttpsError(
