@@ -52,7 +52,10 @@ if (!process.argv.includes('--apply')) {
     while (path && !state.dashboard) {
       const page = await request(path);
       const matches = page.results.filter(
-        item => item.name === dashboardDefinition.name && !item.deleted,
+        item =>
+          [dashboardDefinition.name, 'Hoyst iOS beta: November 2026'].includes(
+            item.name,
+          ) && !item.deleted,
       );
       if (matches.length > 1)
         throw new Error(
@@ -75,12 +78,18 @@ if (!process.argv.includes('--apply')) {
     await save();
   }
   const existing = await request(`dashboards/${state.dashboard}/`);
+  await request(`dashboards/${state.dashboard}/`, 'PATCH', {
+    name: dashboardDefinition.name,
+    description: dashboardDefinition.description,
+  });
   for (const tile of existing.tiles ?? []) {
     const insight = tile.insight;
     if (insight?.id && insight.name && !tile.deleted)
       state.insights[insight.name] ??= insight.id;
   }
   await save();
+  state.insights['Website campaign sessions and beta destination clicks'] ??=
+    state.insights['Website campaign sessions and TestFlight clicks'];
   for (const insight of dashboardDefinition.insights) {
     // Validate each SQL query against the actual PostHog engine before saving its card.
     const source = insight.query.source;
