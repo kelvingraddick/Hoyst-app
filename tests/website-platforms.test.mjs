@@ -10,9 +10,10 @@ const source = readFileSync(
   'utf8',
 );
 const approved = 'https://play.google.com/apps/testing/com.wavelinkllc.hoyst';
+const testFlight = 'https://testflight.apple.com/join/uzrHGy3t';
 function element(platform) {
   const attrs = {'data-platform': platform};
-  const classes = new Set();
+  const classes = new Set(['button']);
   return {
     attrs,
     classes,
@@ -29,9 +30,12 @@ function element(platform) {
     },
   };
 }
-function group(children) {
+function group(children, actionMode = null) {
+  const classes = new Set();
   return {
     children,
+    classes,
+    classList: {toggle: (k, v) => (v ? classes.add(k) : classes.delete(k))},
     get firstElementChild() {
       return this.children[0];
     },
@@ -39,17 +43,27 @@ function group(children) {
       this.children = this.children.filter(x => x !== child);
       this.children.splice(this.children.indexOf(before), 0, child);
     },
-    hasAttribute: k => k === 'data-platform-actions',
+    getAttribute: k => (k === 'data-platform-actions' ? actionMode : null),
+    hasAttribute: k => k === 'data-platform-actions' && actionMode !== null,
   };
 }
-function run({agent = '', touches = 0, url = '', verified = false} = {}) {
+function run({
+  agent = '',
+  touches = 0,
+  url = '',
+  verified = false,
+  adaptive = false,
+} = {}) {
   const ios = element('ios'),
     android = element('android');
+  ios.href = testFlight;
   android.attrs['aria-disabled'] = 'true';
-  android.attrs['data-ready-label'] = 'Install on Android';
-  const actions = group([ios, android]),
+  android.attrs['data-ready-label'] = adaptive
+    ? 'Try Hoyst on Android'
+    : 'Install on Android';
+  if (adaptive) android.attrs.hidden = '';
+  const actions = group([ios, android], adaptive ? 'adaptive' : ''),
     instructions = group([element('ios'), element('android')]);
-  instructions.hasAttribute = () => false;
   const note = {hidden: false},
     html = {dataset: {}};
   runInNewContext(source, {
@@ -101,16 +115,44 @@ test('orders choices and instructions in the DOM for Android, iPhone and touch i
     );
   }
 });
+test('homepage promotes the device button and keeps the other platform as a link', () => {
+  for (const [agent, touches, preferred] of [
+    ['Mozilla Android', 0, 'android'],
+    ['Mozilla iPhone', 0, 'ios'],
+    ['Mozilla Macintosh', 5, 'ios'],
+  ]) {
+    const {actions, ios, android, note} = run({
+      agent,
+      touches,
+      url: approved,
+      verified: true,
+      adaptive: true,
+    });
+    const [primary, secondary] = actions.children;
+    assert.equal(primary.attrs['data-platform'], preferred);
+    assert.equal(actions.classes.has('platform-actions-stacked'), true);
+    assert.deepEqual([...primary.classes], ['button']);
+    assert.deepEqual([...secondary.classes], ['platform-text-link']);
+    assert.equal(ios.attrs.href, testFlight);
+    assert.equal(android.attrs.href, approved);
+    assert.equal(android.attrs.hidden, undefined);
+    assert.equal(android.textContent, 'Try Hoyst on Android');
+    assert.equal(note.hidden, true);
+  }
+});
 test('desktop and unknown retain equal visible choices without inferred redirects', () => {
   for (const agent of ['', 'Mozilla Windows NT', 'Mozilla Macintosh']) {
-    const result = run({agent});
+    const result = run({agent, url: approved, verified: true, adaptive: true});
     assert.equal(result.html.dataset.preferredPlatform, 'unknown');
     assert.deepEqual(
       result.actions.children.map(x => x.attrs['data-platform']),
       ['ios', 'android'],
     );
-    for (const child of result.actions.children)
-      assert.equal(child.classes.has('button-outline'), false);
+    assert.equal(result.actions.classes.has('platform-actions-stacked'), false);
+    for (const child of result.actions.children) {
+      assert.deepEqual([...child.classes], ['button']);
+      assert.equal(child.attrs.hidden, undefined);
+    }
   }
 });
 test('no Android destination is enabled until an exact enrollment URL is verified', () => {
@@ -135,6 +177,19 @@ test('no Android destination is enabled until an exact enrollment URL is verifie
   assert.equal(result.android.textContent, 'Install on Android');
   assert.equal(result.note.hidden, true);
 });
+test('homepage keeps iOS actionable and shows Android status when enrollment is unavailable', () => {
+  const {actions, ios, android, note} = run({
+    agent: 'Mozilla Android',
+    url: approved,
+    adaptive: true,
+  });
+  assert.equal(actions.children[0], ios);
+  assert.deepEqual([...ios.classes], ['button']);
+  assert.equal(ios.attrs.href, testFlight);
+  assert.equal(android.attrs.hidden, '');
+  assert.equal(android.attrs.href, undefined);
+  assert.equal(note.hidden, false);
+});
 test('default public configuration contains no unverified Android URL', () => {
   const config = {};
   runInNewContext(
@@ -152,7 +207,20 @@ test('homepage exposes both platforms, separate steps and optional signup', () =
     new URL('../hosting/index.html', import.meta.url),
     'utf8',
   );
-  assert.equal((html.match(/data-platform-actions/g) || []).length, 3);
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
+  assert.doesNotMatch(header, /data-platform-actions|data-beta-action/);
+  assert.match(header, /How it works/);
+  assert.match(header, /Meet Hoy/);
+  for (const section of ['hero', 'bottom-cta']) {
+    const markup = html.match(
+      new RegExp(`<section class="${section}"[^>]*>[\\s\\S]*?</section>`),
+    )[0];
+    assert.match(markup, /data-platform-actions="adaptive"/);
+    assert.ok(markup.includes(`href="${testFlight}"`));
+    assert.match(markup, /Try Hoyst on iOS/);
+    assert.match(markup, /data-ready-label="Try Hoyst on Android"/);
+  }
+  assert.doesNotMatch(html, /Try Hoyst on iPhone/);
   assert.match(html, /data-beta-action="android_beta"/);
   assert.match(html, /No TestFlight invite code is needed/);
   assert.match(html, /Become a tester/);
@@ -192,6 +260,12 @@ test('invitation states retain category, access, escaped content and install-and
       preview: {...preview, ...overrides},
     });
     assert.match(html, /hoyst:\/\/join\/demo/);
+    assert.match(html, />Install with TestFlight<\/a>/);
+    assert.match(html, />Try Hoyst on iOS<\/a>/);
+    assert.doesNotMatch(
+      html,
+      /Try Hoyst on iPhone|data-platform-actions="adaptive"/,
+    );
     assert.match(html, /data-beta-action="android_beta"/);
     assert.match(html, /No TestFlight invite code/);
     assert.match(html, /return to this Circle invitation/);
@@ -208,7 +282,8 @@ test('invitation states retain category, access, escaped content and install-and
     statusCode: 404,
   });
   assert.match(html, /Try Hoyst on Android/);
-  assert.doesNotMatch(html, /hoyst:\/\/join/);
+  assert.match(html, /Tap <strong>Try Hoyst on iOS<\/strong>/);
+  assert.doesNotMatch(html, /hoyst:\/\/join|Try Hoyst on iPhone/);
 });
 test('association matches the supplied Play certificate and policy acceptance protocol is unchanged', () => {
   const association = JSON.parse(

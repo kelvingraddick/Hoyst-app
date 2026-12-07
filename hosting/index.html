@@ -27,13 +27,13 @@
       as="font"
       type="font/ttf"
       crossorigin />
-    <link rel="stylesheet" href="/site.css?v=platforms-20261118" />
+    <link rel="stylesheet" href="/site.css?v=platforms-20261206" />
     <title>Hoyst | Your goals deserve good company</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="shell">
-      <header class="site-header platform-header">
+      <header class="site-header">
         <a class="brand" href="/" aria-label="Hoyst home"
           ><img
             src="/assets/hoyst-logo-black.webp"
@@ -46,27 +46,6 @@
           <a href="#meet-hoy">Meet Hoy</a>
           <a class="nav-beta" href="#getting-started">Try the beta</a>
         </nav>
-        <div
-          class="platform-actions header-platform-actions"
-          data-platform-actions
-          aria-label="Choose your platform">
-          <a
-            class="button button-small"
-            data-platform="ios"
-            data-beta-action="testflight"
-            href="https://testflight.apple.com/join/uzrHGy3t"
-            >Try Hoyst on iPhone</a
-          >
-          <a
-            class="button button-small"
-            data-platform="android"
-            data-beta-action="android_beta"
-            data-android-beta
-            data-ready-label="Try Hoyst on Android"
-            aria-disabled="true"
-            >Android beta link pending</a
-          >
-        </div>
       </header>
       <main id="main" tabindex="-1">
         <section class="hero" aria-labelledby="hero-title">
@@ -80,14 +59,14 @@
               </p>
               <div
                 class="platform-actions"
-                data-platform-actions
+                data-platform-actions="adaptive"
                 aria-label="Choose your platform">
                 <a
                   class="button"
                   data-platform="ios"
                   data-beta-action="testflight"
                   href="https://testflight.apple.com/join/uzrHGy3t"
-                  >Try Hoyst on iPhone</a
+                  >Try Hoyst on iOS</a
                 >
                 <a
                   class="button"
@@ -96,6 +75,7 @@
                   data-android-beta
                   data-ready-label="Try Hoyst on Android"
                   aria-disabled="true"
+                  hidden
                   >Android beta link pending</a
                 >
               </div>
@@ -282,11 +262,11 @@
                   aria-label="iPhone installation">
                   <h3>On iPhone</h3>
                   <ol class="install-steps">
-                    <li>Tap <strong>Try Hoyst on iPhone</strong>.</li>
+                    <li>Tap <strong>Try Hoyst on iOS</strong>.</li>
                     <li>
                       Install Apple’s TestFlight app if asked. After installing
                       TestFlight, return to this page and tap
-                      <strong>Try Hoyst on iPhone</strong> again.
+                      <strong>Try Hoyst on iOS</strong> again.
                       <strong>No TestFlight invite code is needed.</strong>
                     </li>
                     <li>
@@ -391,14 +371,14 @@
           <h2 id="cta-title">You don’t have to do it alone.</h2>
           <div
             class="platform-actions"
-            data-platform-actions
+            data-platform-actions="adaptive"
             aria-label="Choose your platform">
             <a
               class="button"
               data-platform="ios"
               data-beta-action="testflight"
               href="https://testflight.apple.com/join/uzrHGy3t"
-              >Try Hoyst on iPhone</a
+              >Try Hoyst on iOS</a
             >
             <a
               class="button"
@@ -407,6 +387,7 @@
               data-android-beta
               data-ready-label="Try Hoyst on Android"
               aria-disabled="true"
+              hidden
               >Android beta link pending</a
             >
           </div>
@@ -427,7 +408,7 @@
       </footer>
     </div>
     <script src="/platform-config.js?v=20261118"></script>
-    <script src="/platforms.js?v=20261118" defer></script>
+    <script src="/platforms.js?v=20261206" defer></script>
     <script src="/beta-config.js"></script>
     <script src="/beta.js?v=20261118-platforms" defer></script>
     <script src="/updates.js?v=checkbox-20261022" defer></script>

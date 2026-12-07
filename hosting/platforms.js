@@ -34,6 +34,7 @@
     if (androidUrl) {
       link.href = androidUrl;
       link.removeAttribute('aria-disabled');
+      link.removeAttribute('hidden');
       link.textContent =
         link.getAttribute('data-ready-label') || 'Try Hoyst on Android';
     } else {
@@ -48,19 +49,26 @@
     .querySelectorAll('[data-platform-actions], [data-platform-instructions]')
     .forEach(function (group) {
       var children = Array.from(group.children);
+      var adaptive = group.getAttribute('data-platform-actions') === 'adaptive';
+      var preferredPlatform = adaptive && !androidUrl ? '' : preferred;
       var first = children.find(function (child) {
-        return child.getAttribute('data-platform') === preferred;
+        return child.getAttribute('data-platform') === preferredPlatform;
       });
-      if (first) {
+      if (first && first !== group.firstElementChild) {
         group.insertBefore(first, group.firstElementChild);
       }
       if (group.hasAttribute('data-platform-actions')) {
+        if (adaptive) {
+          group.classList.toggle('platform-actions-stacked', Boolean(first));
+        }
         children.forEach(function (child) {
-          child.classList.toggle(
-            'button-outline',
-            Boolean(preferred) &&
-              child.getAttribute('data-platform') !== preferred,
-          );
+          var secondary = Boolean(first) && child !== first;
+          if (adaptive) {
+            child.classList.toggle('button', !secondary);
+            child.classList.toggle('platform-text-link', secondary);
+          } else {
+            child.classList.toggle('button-outline', secondary);
+          }
         });
       }
     });

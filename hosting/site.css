@@ -1302,7 +1302,7 @@ details p {
   flex: none;
 }
 
-/* Both platforms stay visible. DOM order is updated to match keyboard order. */
+/* Platform actions follow the same visual and keyboard order. */
 .platform-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1314,6 +1314,24 @@ details p {
   flex: 1 1 170px;
   min-width: 0;
   text-align: center;
+}
+.platform-actions-stacked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.platform-text-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--blue-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .platform-actions [aria-disabled='true'] {
   background: #edf1f5;
