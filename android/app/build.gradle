@@ -16,7 +16,7 @@ def uploadSetting = { name ->
 def hasUploadSigning = ["STORE_FILE", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD"].every {
     uploadSetting(it)
 }
-def hoystVersionCode = (project.findProperty("HOYST_VERSION_CODE") ?: "3").toInteger()
+def hoystVersionCode = (project.findProperty("HOYST_VERSION_CODE") ?: "4").toInteger()
 def hoystVersionName = project.findProperty("HOYST_VERSION_NAME") ?: "1.0"
 
 /**

@@ -100,10 +100,10 @@ cd android
 
 Use separate invocations for QA and public release so React Native Config selects the correct environment. `ENVFILE` can override that selection, but signing-time checks reject a release with the wrong internal/public flag.
 
-Version defaults are `1.0` and code `3`. After a successful Play upload, increase the code for each subsequent bundle:
+Version defaults are `1.0` and code `4`. After a successful Play upload, increase the code for each subsequent bundle:
 
 ```sh
-./gradlew :app:bundleRelease -PHOYST_VERSION_CODE=3 -PHOYST_VERSION_NAME=1.0 --no-daemon
+./gradlew :app:bundleRelease -PHOYST_VERSION_CODE=4 -PHOYST_VERSION_NAME=1.0 --no-daemon
 ```
 
 Outputs:

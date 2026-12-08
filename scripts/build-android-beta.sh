@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION_CODE="${1:-3}"
+VERSION_CODE="${1:-4}"
 VERSION_NAME="${2:-1.0}"
 [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid Android version code.' >&2; exit 1; }
 [[ "$VERSION_NAME" =~ ^[a-zA-Z0-9.+_-]+$ ]] || { echo 'Invalid Android version name.' >&2; exit 1; }
