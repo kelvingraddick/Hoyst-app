@@ -3,7 +3,11 @@ import React, {useEffect, type PropsWithChildren} from 'react';
 import type {FirebaseAuthTypes} from '@react-native-firebase/auth';
 
 import {firebaseAuth} from '../../../lib/firebase/auth';
-import {clearPushUser, identifyPushUser} from '../../../lib/notifications';
+import {
+  clearPushUser,
+  identifyPushUser,
+  syncPushSubscription,
+} from '../../../lib/notifications';
 import {useUserProfileStore} from '../../../store/profile-store';
 import {
   useSessionStore,
@@ -60,12 +64,21 @@ export function AuthStateProvider({
       identifyPushUser(user.uid).catch(() => undefined);
       setAuthenticating(sessionUser);
 
+      let receivedServerProfile = false;
       unsubscribeProfile = subscribeToUserProfile(
         user.uid,
-        profile => {
+        (profile, fromCache) => {
+          // A fresh install can have an empty cache even for a returning user.
+          const isFirstServerProfile = !fromCache && !receivedServerProfile;
+          receivedServerProfile ||= !fromCache;
           setProfile(profile);
           if (profile?.onboardingStatus === 'complete') {
             setAuthenticatedReady(sessionUser);
+            if (isFirstServerProfile) {
+              syncPushSubscription({requestPermissionIfPossible: true}).catch(
+                () => undefined,
+              );
+            }
             return;
           }
 

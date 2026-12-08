@@ -190,7 +190,7 @@ test('homepage keeps iOS actionable and shows Android status when enrollment is 
   assert.equal(android.attrs.href, undefined);
   assert.equal(note.hidden, false);
 });
-test('default public configuration contains no unverified Android URL', () => {
+test('public configuration enables the verified canonical Android enrollment URL', () => {
   const config = {};
   runInNewContext(
     readFileSync(
@@ -199,8 +199,8 @@ test('default public configuration contains no unverified Android URL', () => {
     ),
     {window: config},
   );
-  assert.equal(config.HOYST_PLATFORM_CONFIG.androidPublicVerified, false);
-  assert.equal(config.HOYST_PLATFORM_CONFIG.androidBetaUrl, '');
+  assert.equal(config.HOYST_PLATFORM_CONFIG.androidPublicVerified, true);
+  assert.equal(config.HOYST_PLATFORM_CONFIG.androidBetaUrl, approved);
 });
 test('homepage exposes both platforms, separate steps and optional signup', () => {
   const html = readFileSync(

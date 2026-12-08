@@ -2,7 +2,21 @@
 
 Started November 16, 2026. Distribution target: a Google Play testing link. Kelvin requested emulator-only testing for now because the Galaxy A21 is unavailable due to its swollen battery. Physical-device checks are deferred.
 
-## November 18 public-beta expansion, in progress
+## November 27 public access and website activation
+
+Safari Play Console shows submission 2, the open-track resumption submitted November 20, as **Published**. The canonical public URL is `https://play.google.com/apps/testing/com.wavelinkllc.hoyst`. An existing signed-in Google account outside both internal tester addresses now reaches the Hoyst enrollment page with **Become a tester**, replacing the earlier App not available error. Kelvin completed enrollment personally and confirmed that the Google Play listing offers Install. Safari independently showed **You are a tester** on that outside-list account. This verifies public enrollment and listing access, not a new physical Android installation.
+
+The existing website chat is refreshing the isolated platform-aware release against current production files, preserving signup/confirmation revision pins, policies and associations. The outside-list check passed and the website update is live. Hosting version `19e253b2fdf0b48b` enables the canonical Android enrollment URL on the homepage and Circle invitations. Android visitors see Android first; iPhone visitors see iPhone first; desktop keeps equal choices. Separate installation guidance preserves TestFlight’s return-to-link/no-code flow and the invitation install-and-return sequence. The new invitation revision is `invitepage-00031-yeb`, pinned by `fh-android-20261127`. All 32 unrelated existing Hosting file hashes, policies, app associations, non-invitation configuration and both email-function pins/revisions were preserved. An independent production API/HTTP readback passed. Evidence: `outputs/android-public-access-20261127/independent-production-verification.json` and `outputs/android-web-20261127/publication/`. Physical Android and spoken VoiceOver checks remain deferred.
+
+## November 20 open-track restoration history
+
+Live Play submission history confirms the original twelve-change submission was published on November 18 at 7:27 p.m. Eastern. On November 20, the open-testing track was nevertheless paused, and its version 3 release showed Superseded / Not published. The pause prevented public distribution; the history does not establish who or what paused it.
+
+Kelvin requested restoring the track, verifying public access and then publishing the Android website choices. At that check, the status-only **Resume track** change had been submitted separately and showed Changes in review with Google quick checks running. No replacement binary was uploaded. The track settings expose unlimited testers, all 178 country/region entries, and the public candidate URL `https://play.google.com/apps/testing/com.wavelinkllc.hoyst`. The outside-list account still received **App not available** on November 20. Settings showing Active are not sufficient evidence that resumption has reached public distribution.
+
+Kelvin chose to perform final enrollment himself once available. Website publication was held until that check passed on November 27. The existing website chat prepared isolated Hosting and invitePage packages, passed 27 focused checks plus builds/typechecks, and read back all live signup/confirmation revision pins without deploying. Evidence: `outputs/android-open-track-20261120/` and `outputs/android-web-20261120/preparation/README.md`.
+
+## November 18 public-beta expansion
 
 Kelvin approved expanding to free, English-language open testing for adults 18+ in all supported countries. The current internal enrollment link remains restricted and must not be used in public website or campaign buttons. No public enrollment URL has been verified yet.
 

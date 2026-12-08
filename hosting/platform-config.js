@@ -1,5 +1,5 @@
-// Activate only after open testing and public enrollment are independently verified.
+// Public enrollment and Google Play Install verified November 27, 2026.
 window.HOYST_PLATFORM_CONFIG = {
-  androidBetaUrl: '',
-  androidPublicVerified: false,
+  androidBetaUrl: 'https://play.google.com/apps/testing/com.wavelinkllc.hoyst',
+  androidPublicVerified: true,
 };

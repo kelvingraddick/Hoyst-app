@@ -111,12 +111,12 @@ describe('approved setup journey', () => {
     expect(payload).not.toHaveProperty('minimumValue');
     expect(payload).not.toHaveProperty('maximumValue');
   });
-  it('sets the tracking choice from the selected starter', () => {
+  it('defaults starters to confirmation and keeps suggested amounts available', () => {
     const initial = createInitialCircleDraft('UTC');
     expect(
       applyStarter(initial, starters.find(starter => starter.id === 'walk')!),
     ).toMatchObject({
-      buildTrackingMode: 'quantity',
+      buildTrackingMode: 'confirmation',
       targetValue: 20,
       unitLabel: 'minutes',
     });

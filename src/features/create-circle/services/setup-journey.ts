@@ -361,7 +361,7 @@ export function applyStarter(
     title: starter.commitment.slice(0, 80),
     commitment: starter.commitment,
     commitmentType: starter.type,
-    buildTrackingMode: starter.amount ? 'quantity' : 'confirmation',
+    buildTrackingMode: 'confirmation',
     targetValue: starter.amount ?? 1,
     minimumValue: 0,
     maximumValue: starter.amount ?? 1,

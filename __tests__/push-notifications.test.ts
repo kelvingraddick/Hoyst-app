@@ -133,6 +133,89 @@ describe('push notification subscription repair', () => {
     });
   });
 
+  it('prompts for permission on a returning account and opts in if allowed', async () => {
+    const {mockOneSignal, mockRepairPushSubscription, notifications} =
+      loadNotificationsModule({
+        canRequestPermission: true,
+        hasPermission: false,
+        permissionRequestGranted: true,
+      });
+
+    await notifications.identifyPushUser('user-1');
+    await expect(
+      notifications.syncPushSubscription({requestPermissionIfPossible: true}),
+    ).resolves.toBe(true);
+
+    expect(mockOneSignal.Notifications.requestPermission).toHaveBeenCalledWith(
+      false,
+    );
+    expect(mockOneSignal.User.pushSubscription.optIn).toHaveBeenCalledTimes(1);
+    expect(mockRepairPushSubscription).toHaveBeenCalledWith({
+      subscriptionId: 'subscription-id',
+      token: 'push-token',
+    });
+  });
+
+  it('leaves notifications off when the system cannot show a permission prompt', async () => {
+    const {mockOneSignal, mockRepairPushSubscription, notifications} =
+      loadNotificationsModule({hasPermission: false});
+
+    await notifications.identifyPushUser('user-1');
+    await expect(
+      notifications.syncPushSubscription({requestPermissionIfPossible: true}),
+    ).resolves.toBe(false);
+
+    expect(mockOneSignal.Notifications.requestPermission).not.toHaveBeenCalled();
+    expect(mockOneSignal.User.pushSubscription.optIn).not.toHaveBeenCalled();
+    expect(mockRepairPushSubscription).not.toHaveBeenCalled();
+  });
+
+  it('only prompts once when overlapping returning-account checks are declined', async () => {
+    const {mockOneSignal, mockRepairPushSubscription, notifications} =
+      loadNotificationsModule({canRequestPermission: true, hasPermission: false});
+
+    await notifications.identifyPushUser('user-1');
+    const options = {requestPermissionIfPossible: true};
+    await expect(
+      Promise.all([
+        notifications.syncPushSubscription(options),
+        notifications.syncPushSubscription(options),
+      ]),
+    ).resolves.toEqual([false, false]);
+
+    expect(mockOneSignal.Notifications.requestPermission).toHaveBeenCalledTimes(
+      1,
+    );
+    expect(mockOneSignal.User.pushSubscription.optIn).not.toHaveBeenCalled();
+    expect(mockRepairPushSubscription).not.toHaveBeenCalled();
+  });
+
+  it('stops the permission check when the returning account signs out', async () => {
+    const {mockOneSignal, notifications} = loadNotificationsModule({
+      canRequestPermission: true,
+      hasPermission: false,
+    });
+    let allowPrompt!: (allowed: boolean) => void;
+    mockOneSignal.Notifications.canRequestPermission.mockReturnValueOnce(
+      new Promise<boolean>(resolve => {
+        allowPrompt = resolve;
+      }),
+    );
+
+    await notifications.identifyPushUser('user-1');
+    const sync = notifications.syncPushSubscription({
+      requestPermissionIfPossible: true,
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(mockOneSignal.Notifications.canRequestPermission).toHaveBeenCalled();
+    await notifications.clearPushUser();
+    allowPrompt(true);
+
+    await expect(sync).resolves.toBe(false);
+    expect(mockOneSignal.Notifications.requestPermission).not.toHaveBeenCalled();
+  });
+
   it('reuses the same quiet opt-in repair when permission is requested later', async () => {
     const {mockOneSignal, notifications} = loadNotificationsModule({
       hasPermission: true,

@@ -65,14 +65,16 @@ export function mapUserProfileSnapshot(
 
 export function subscribeToUserProfile(
   uid: string,
-  onProfile: (profile?: UserProfile) => void,
+  onProfile: (profile: UserProfile | undefined, fromCache: boolean) => void,
   onError: (error: Error) => void,
 ) {
   return firebaseFirestore()
     .collection(collections.users)
     .doc(uid)
     .onSnapshot(
-      snapshot => onProfile(mapUserProfileSnapshot(snapshot)),
+      {includeMetadataChanges: true},
+      snapshot =>
+        onProfile(mapUserProfileSnapshot(snapshot), snapshot.metadata.fromCache),
       error => onError(error),
     );
 }

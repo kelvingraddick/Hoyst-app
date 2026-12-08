@@ -749,7 +749,7 @@ describe('shared approved wizard', () => {
   );
 
   it.each(['create', 'onboarding'] as const)(
-    'preselects Daily and then Build for a new %s setup',
+    'preselects Daily, Build, and Just show up for a new %s setup',
     async entry => {
       const saved = seed('pace');
       const tree = await render(entry);
@@ -771,6 +771,16 @@ describe('shared approved wizard', () => {
           .filter(choice => choice.props.selected)
           .map(choice => choice.props.title),
       ).toEqual(['Build']);
+      await press(tree, 'Continue');
+      expect(currentRecord().step).toBe('goal');
+      expect(
+        tree.root
+          .findAllByType(SetupChoice)
+          .filter(choice => choice.props.selected)
+          .map(choice => choice.props.title),
+      ).toEqual(['Just show up']);
+      await press(tree, 'Continue');
+      expect(currentRecord().step).toBe('proof');
     },
   );
 
@@ -1279,7 +1289,7 @@ describe('shared approved wizard', () => {
     expect(currentRecord().customText).toBe('Take a short walk');
     expect(currentRecord().draft).toMatchObject({
       targetValue: 20,
-      buildTrackingMode: 'quantity',
+      buildTrackingMode: 'confirmation',
     });
     await input(tree, 'Your commitment', 'Take a short walk');
     expect(currentRecord().selection?.kind).toBe('custom');
@@ -1303,6 +1313,21 @@ describe('shared approved wizard', () => {
     expect(currentRecord().step).toBe('type');
     await press(tree, 'Continue');
     expect(currentRecord().step).toBe('goal');
+    expect(
+      tree.root
+        .findAllByType(SetupChoice)
+        .filter(
+          node => node.findByType(Pressable).props.accessibilityState.selected,
+        )
+        .map(node => node.props.title),
+    ).toEqual(['Just show up']);
+    expect(tree.root.findAllByType(HoystInput)).toHaveLength(0);
+    await choose(tree, 'Track an amount');
+    expect(currentRecord().draft).toMatchObject({
+      buildTrackingMode: 'quantity',
+      targetValue: 20,
+      unitLabel: 'minutes',
+    });
   });
   it('restores inactive numeric and pace choices', async () => {
     const current = seed('type');
@@ -1558,7 +1583,11 @@ describe('shared goal editor polish', () => {
         requestId: saved.requestId,
         customText: saved.customText,
         selection: saved.selection,
-        draft: {unitLabel: 'minutes', targetValue: 1},
+        draft: {
+          buildTrackingMode: 'quantity',
+          unitLabel: 'minutes',
+          targetValue: 1,
+        },
       });
       await input(tree, 'Unit', '');
       await press(tree, 'Continue');

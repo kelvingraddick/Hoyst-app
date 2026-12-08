@@ -1,6 +1,6 @@
 # Hoyst beta promotion
 
-Updated November 18, 2026. iPhone recruitment can continue. The two-platform and Android announcement copy below is prepared for publication after public Android enrollment and the release checks are verified. The first five testers and demo are learning/content milestones, not prerequisites for recruitment. Use the actual first sharing date as day zero. Free, ongoing, English-language beta for adults 18+ in supported countries. Historical campaign identifiers can stay unchanged. Existing email lists remain pending permission evidence; email copy below is for explicit Hoyst subscribers still opted in.
+Updated November 27, 2026. Public Android enrollment and Google Play Install availability are verified, and the homepage and Circle invitations now offer both platforms. The two-platform and Android announcement copy is ready for Kelvin to share. The first five testers and demo are learning/content milestones, not prerequisites for recruitment. Use the actual first sharing date as day zero. Free, ongoing, English-language beta for adults 18+ in supported countries. Historical campaign identifiers can stay unchanged. Existing email lists remain pending permission evidence; email copy below is for explicit Hoyst subscribers still opted in.
 
 ## Ready-to-share announcement
 

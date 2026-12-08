@@ -23,53 +23,49 @@ async function optInWithAvailablePermission({
   requestPermissionIfPossible = false,
 }: {
   requestPermissionIfPossible?: boolean;
-} = {}): Promise<{
-  optInAttempted: boolean;
-  permissionGranted?: boolean;
-  permissionRequested: boolean;
-}> {
+} = {}): Promise<boolean> {
   if (!initialized) {
-    return {optInAttempted: false, permissionRequested: false};
+    return false;
   }
 
+  const uid = pushUserId;
   const existingPermission =
     await OneSignal.Notifications.getPermissionAsync().catch(() => false);
 
+  if (uid !== pushUserId) {
+    return false;
+  }
+
   if (existingPermission) {
     OneSignal.User.pushSubscription.optIn();
-    return {optInAttempted: true, permissionRequested: false};
+    return true;
   }
 
   if (!requestPermissionIfPossible || requestedPermissionDuringSession) {
-    return {optInAttempted: false, permissionRequested: false};
+    return false;
   }
 
   const canRequestPermission =
     await OneSignal.Notifications.canRequestPermission().catch(() => false);
 
-  if (!canRequestPermission) {
-    return {optInAttempted: false, permissionRequested: false};
+  if (
+    !canRequestPermission ||
+    requestedPermissionDuringSession ||
+    uid !== pushUserId
+  ) {
+    return false;
   }
 
   requestedPermissionDuringSession = true;
-  const permissionGranted = await OneSignal.Notifications.requestPermission(
-    true,
-  ).catch(() => false);
+  const permissionGranted =
+    await OneSignal.Notifications.requestPermission(false).catch(() => false);
 
-  if (!permissionGranted) {
-    return {
-      optInAttempted: false,
-      permissionGranted,
-      permissionRequested: true,
-    };
+  if (!permissionGranted || uid !== pushUserId) {
+    return false;
   }
 
   OneSignal.User.pushSubscription.optIn();
-  return {
-    optInAttempted: true,
-    permissionGranted,
-    permissionRequested: true,
-  };
+  return true;
 }
 
 function asString(value: unknown) {
@@ -177,10 +173,7 @@ export async function identifyPushUser(uid: string): Promise<void> {
   }
 
   pushUserId = uid;
-  await syncPushSubscription({
-    forceServerRepair: true,
-    requestPermissionIfPossible: false,
-  });
+  await syncPushSubscription({forceServerRepair: true});
 }
 
 export async function syncPushSubscription({
@@ -192,20 +185,21 @@ export async function syncPushSubscription({
 } = {}): Promise<boolean> {
   initializePushNotifications();
 
-  if (!initialized || !pushUserId) {
+  const uid = pushUserId;
+  if (!initialized || !uid) {
     return false;
   }
 
-  OneSignal.login(pushUserId);
-  const syncResult = await optInWithAvailablePermission({
+  OneSignal.login(uid);
+  const optedIn = await optInWithAvailablePermission({
     requestPermissionIfPossible,
   });
 
-  if (syncResult.optInAttempted) {
+  if (optedIn && uid === pushUserId) {
     await repairServerPushSubscription({force: forceServerRepair});
   }
 
-  return syncResult.optInAttempted;
+  return optedIn;
 }
 
 async function repairServerPushSubscription({
@@ -213,7 +207,8 @@ async function repairServerPushSubscription({
 }: {
   force?: boolean;
 } = {}) {
-  if (!pushUserId) {
+  const uid = pushUserId;
+  if (!uid) {
     return false;
   }
 
@@ -225,7 +220,7 @@ async function repairServerPushSubscription({
   const safeSubscriptionId = asString(subscriptionId);
   const safeToken = asString(token);
 
-  if (!safeSubscriptionId || !safeToken) {
+  if (!safeSubscriptionId || !safeToken || uid !== pushUserId) {
     return false;
   }
 
@@ -281,9 +276,7 @@ export async function requestPushNotificationPermission(): Promise<boolean> {
     return false;
   }
 
-  const existingPermission = await optInWithAvailablePermission();
-
-  if (existingPermission.optInAttempted) {
+  if (await optInWithAvailablePermission()) {
     return true;
   }
 

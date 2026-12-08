@@ -1,4 +1,14 @@
-# Beta preparation verification, updated November 18, 2026
+# Beta preparation verification, updated November 27, 2026
+
+## November 27 public Android and website verification
+
+The resumption submission is Published. An existing Google account outside the internal tester list reached Become a tester; Kelvin completed enrollment and confirmed Play Install availability. Safari independently showed You are a tester and the Google Play download route. No new physical Android installation was performed.
+
+Website chat published Hosting `19e253b2fdf0b48b` at `2026-11-27T15:16:17.402Z`, enabling https://play.google.com/apps/testing/com.wavelinkllc.hoyst on the homepage and Circle invitation pages. The invitation renderer is `invitepage-00031-yeb`, pinned by `fh-android-20261127`. Exactly five static paths were changed or added; all 32 unrelated existing hashes, legal/deletion pages and platform associations were preserved. Signup `launchsignup-00007-sij` and confirmation `updatesconfirmation-00007-yev` retain raw pin `fh-b6dbc9c9770f2ab2`.
+
+All 27 focused candidate checks passed. Live desktop/tablet/320px views have both platform actions and no horizontal overflow. Android/iPhone DOM and keyboard order lead with the respective device; desktop choices remain equal. Separate install instructions preserve TestFlight return-to-link/no-code and invitation return after installation. Both destination events and approved campaign properties were checked with analytics intercepted. Signup consent remains unchecked and optional, without a test signup submission. Root independently read the released Hosting API configuration, file hashes, resolved Cloud Run revisions and live homepage/invitation/config HTTP responses. Evidence: `outputs/android-public-access-20261127/independent-production-verification.json` and `outputs/android-web-20261127/publication/`.
+
+Physical Android and spoken VoiceOver remain deferred. No campaign or social post was sent, and no actual promotion date was invented.
 
 ## November 18 Android expansion
 
